@@ -136,6 +136,8 @@
     el.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center'});
     el.classList.remove('rr-brilla'); void el.offsetWidth; el.classList.add('rr-brilla');
   }
+  // La búsqueda de la bandeja (89-buscar-mensajes.js) también lleva a un mensaje con esto.
+  window.crmIrAlMensaje = irAlMensaje;
   // La franja de fijados arriba del chat: el más reciente primero; cada toque lleva a uno y pasa al siguiente.
   let fjI = 0, fjConv = null;
   function pintarFijados(){

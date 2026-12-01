@@ -28,6 +28,7 @@ import { ErrorTranscriptor } from '../../services/transcriptor'
 import { Sentry, sentryActivo } from '../../instrument'
 import { actualizarContacto, CANALES, CLAVES_CONTACTO, emitirContacto, telefonoValido } from './_contacto'
 import { esUrlDeWali } from '../../services/almacen'
+import { espacioActual } from '../../services/crm/espacio'
 import { aplicarCambios, sincronizar, unirRecs } from '../../services/crm/googleCalendario'
 import { urlPublica } from '../../routes/acceso'
 import { equipoRespaldo } from '../../services/crm/equipos'
@@ -141,6 +142,50 @@ export async function finalizadasAparte(req: Request, res: Response) {
   ])
   await ponerFinPor(convs)
   return ApiResponse.success(res, convs.map(c => convAFront(c, nombres)))
+}
+
+// ─── Buscar en los mensajes ──────────────────────────────────────────────────
+
+const buscarSchema = z.object({ q: z.string().trim().min(3, 'Escribe al menos 3 letras').max(80) })
+/** El texto que se ve de un mensaje (el mismo que junta wali_texto_busqueda, migración 0022). */
+function textoDeMensaje(tipo: string, d: Json): { texto: string; archivo: boolean } {
+  if (tipo === 'note') return { texto: txt(d.note), archivo: false }
+  if (tipo === 'bot') return { texto: txt(d.bot), archivo: false }
+  if (tipo === 'out') return typeof d.out === 'string' && d.out.trim() ? { texto: d.out, archivo: false } : { texto: txt(obj(d.file).n), archivo: true }
+  if (typeof d.in === 'string') return { texto: d.in, archivo: false }
+  const x = obj(d.in)
+  return { texto: txt(x.cap) || txt(x.n), archivo: !x.cap && !!x.n }
+}
+
+/**
+ * GET /crm/buscar?q= (30-nov, maqueta aprobada «Buscar en los mensajes», como la búsqueda de WhatsApp): los mensajes
+ * que tienen la palabra, sin tildes ni mayúsculas, de las conversaciones que la persona ve (alcance.ts) y que viajan
+ * en /inicio (abiertas y finalizadas recientes), para que cada resultado se pueda abrir. Los 60 más recientes.
+ */
+export async function buscarMensajes(req: Request, res: Response) {
+  const { q } = buscarSchema.parse(req.query)
+  const plano = q.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
+  const patron = '%' + plano.replace(/[\\%_]/g, m => '\\' + m) + '%'
+  const alcance = await alcanceDe(req)
+  const convs = await prisma.crmConversacion.findMany({
+    where: { AND: [convVigente(), filtroConvs(alcance)] },
+    select: { id: true, estado: true, contacto: { select: { nombre: true, telefono: true, correo: true, ficha: true } } },
+  })
+  if (!convs.length) return ApiResponse.success(res, [])
+  const deConv = new Map(convs.map(c => [c.id, c]))
+  const filas = await prisma.$queryRaw<{ id: string; conversacion_id: number; tipo: string; datos: Prisma.JsonValue; created_at: Date }[]>`
+    SELECT id, conversacion_id, tipo, datos, created_at FROM crm_mensajes
+    WHERE espacio_id = ${espacioActual()} AND conversacion_id = ANY(${[...deConv.keys()]}::int[])
+      AND tipo IN ('in', 'out', 'note', 'bot') AND wali_texto_busqueda(datos) LIKE ${patron}
+    ORDER BY created_at DESC LIMIT 60`
+  return ApiResponse.success(res, filas.map(f => {
+    const c = deConv.get(f.conversacion_id)!, k = c.contacto, { texto, archivo } = textoDeMensaje(f.tipo, obj(f.datos))
+    return {
+      c: f.conversacion_id, i: f.id, t: f.created_at.toISOString(), texto, archivo,
+      n: k ? k.nombre || telVisible(k.telefono) || k.correo || txt(obj(k.ficha).usuario) || 'Sin nombre' : 'Sin nombre',
+      dir: f.tipo === 'out' || f.tipo === 'bot' ? 'out' : 'in', nota: f.tipo === 'note', fin: c.estado === 'finalizadas',
+    }
+  }))
 }
 
 // ─── Mensajes ────────────────────────────────────────────────────────────────
