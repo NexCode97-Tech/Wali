@@ -247,14 +247,15 @@
   document.addEventListener('click', e => { const b = e.target.closest('.cj-abrir'); if (b) abrir(b); }, true);
   velo.addEventListener('click', () => cerrar());
   cerrarX.addEventListener('click', () => cerrar());
-  // Elegir cualquier opción lo cierra, después de que la opción hizo lo suyo. Plegar un grupo o tocar tu estado, no.
+  // Elegir cualquier opción lo cierra, después de que la opción hizo lo suyo. Plegar un grupo, desplegar los integrantes
+  // de un equipo (30-nov: antes cerraba el menú) o tocar tu estado, no.
   // Si la opción lleva a la bandeja, en celular se ve la lista (no el chat que estuviera abierto).
   // «Conversaciones» lleva a Todas y además despliega Menciones y Sin asignar: si con el toque se desplegó, el cajón
   // sigue abierto para que se vean (detrás ya está Todas); si se plegó, se cierra como cualquier opción.
   nav.addEventListener('click', e => {
     if (!abierto) return;
     const b = e.target.closest('button');
-    if (!b || b === cerrarX || b.closest('.cu-est, .cu-menu') || b.matches('[data-bl-grupo]')) return;
+    if (!b || b === cerrarX || b.closest('.cu-est, .cu-menu') || b.matches('[data-bl-grupo], [data-mj-abrir]')) return;
     if (!st.pagina) app.classList.remove('open');
     if (b.matches('[data-nav="todas"]') && st.convAbierto) return;
     cerrar();
