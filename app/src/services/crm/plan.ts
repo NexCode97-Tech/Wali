@@ -209,7 +209,11 @@ export function planEfectivo(e: ConUsuarios, ahora = Date.now()): Plan {
 
 export const pagosListos = () => !!process.env.WHOP_API_KEY
 
-export async function whop<T>(ruta: string, cuerpo?: unknown, metodo?: 'GET' | 'POST' | 'PATCH' | 'DELETE'): Promise<T> {
+/** Un error de Whop con su código HTTP, para quien sabe qué hacer con él (enlazarMembresia reintenta los 404). */
+export class ErrorWhop extends AppError { constructor(public whopStatus: number) { super('No se pudo conectar con la pasarela de pagos. Intenta de nuevo en un momento.', 502) } }
+
+/** `esperados`: códigos que quien llama ya espera y maneja; quedan como aviso en el registro, no como error. */
+export async function whop<T>(ruta: string, cuerpo?: unknown, metodo?: 'GET' | 'POST' | 'PATCH' | 'DELETE', esperados: number[] = []): Promise<T> {
   const r = await fetch(`${WHOP_API}${ruta}`, {
     method: metodo ?? (cuerpo === undefined ? 'GET' : 'POST'),
     headers: { Authorization: `Bearer ${process.env.WHOP_API_KEY ?? ''}`, 'Api-Version-Date': WHOP_VERSION, ...(cuerpo === undefined ? {} : { 'Content-Type': 'application/json' }) },
@@ -218,8 +222,9 @@ export async function whop<T>(ruta: string, cuerpo?: unknown, metodo?: 'GET' | '
   })
   const texto = await r.text()
   if (!r.ok) {
-    logger.error({ evento: 'WHOP_ERROR', ruta, status: r.status, cuerpo: texto.slice(0, 300) })
-    throw new AppError('No se pudo conectar con la pasarela de pagos. Intenta de nuevo en un momento.', 502)
+    const datos = { evento: 'WHOP_ERROR', ruta, status: r.status, cuerpo: texto.slice(0, 300) }
+    if (esperados.includes(r.status)) logger.warn(datos); else logger.error(datos)
+    throw new ErrorWhop(r.status)
   }
   return JSON.parse(texto) as T
 }
@@ -287,14 +292,27 @@ export async function cobrarPlan(espacioDado: string, d: { usuarios: number; per
   })
   logger.info({ evento: 'PAGO_COBRADO', espacioId, plan: c.plan, periodo: d.periodo, usuarios: c.usuarios, id: txt(pago.id), estado: txt(pago.status) })
   const membresia = txt(pago.membership_id)
-  if (membresia) await enlazarMembresia(membresia, metadata).catch(err => logger.warn({ evento: 'WHOP_ENLACE_FALLO', espacioId, err: (err as Error).message }))
+  if (membresia) void enlazarMembresia(membresia, metadata).catch(err => logger.warn({ evento: 'WHOP_ENLACE_FALLO', espacioId, err: (err as Error).message }))
   return { id: txt(pago.id), status: txt(pago.status), client_secret: txt(pago.client_secret) || null }
 }
 
 /** La membresía de un pago se trata como si su aviso trajera el espacio (los pagos llevan la metadata; la membresía no). */
+/**
+ * Enlaza la membresía recién cobrada con el espacio. Justo después del cobro Whop todavía no la tiene lista y responde
+ * 404 (Sentry WALI-A, 17 y 30-nov): se reintenta a los 2, 5 y 12 segundos. El aviso de Whop la enlaza igual si esto falla.
+ */
 async function enlazarMembresia(membresia: string, meta: Obj) {
-  const m = await whop<Obj>(`/memberships/${encodeURIComponent(membresia)}`)
-  await avisoMembresia({ ...m, metadata: { ...obj(m.metadata), ...meta } })
+  const esperas = [2_000, 5_000, 12_000]
+  for (let i = 0; ; i++) {
+    try {
+      const m = await whop<Obj>(`/memberships/${encodeURIComponent(membresia)}`, undefined, undefined, i < esperas.length ? [404] : [])
+      await avisoMembresia({ ...m, metadata: { ...obj(m.metadata), ...meta } })
+      return
+    } catch (e) {
+      if (!(e instanceof ErrorWhop) || e.whopStatus !== 404 || i >= esperas.length) throw e
+      await new Promise(r => setTimeout(r, esperas[i]))
+    }
+  }
 }
 
 export async function portalPagos(espacioDado: string): Promise<{ url: string }> {
@@ -467,7 +485,7 @@ async function nuevaMembresiaUsuarios(espacioId: string, pedidos: number, regres
   })
   logger.info({ evento: baja ? 'USUARIOS_BAJA' : 'USUARIOS_COBRO', espacioId, de: c.actual, a: pedidos, hoy: c.hoy, id: txt(pago.id), estado: txt(pago.status) })
   const membresia = txt(pago.membership_id)
-  if (membresia) await enlazarMembresia(membresia, metadata).catch(err => logger.warn({ evento: 'WHOP_ENLACE_FALLO', espacioId, err: (err as Error).message }))
+  if (membresia) void enlazarMembresia(membresia, metadata).catch(err => logger.warn({ evento: 'WHOP_ENLACE_FALLO', espacioId, err: (err as Error).message }))
   return { id: txt(pago.id), status: txt(pago.status), client_secret: txt(pago.client_secret) || null, usuarios: pedidos }
 }
 
