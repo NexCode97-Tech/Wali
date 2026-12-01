@@ -344,11 +344,13 @@ async function subirAdjunto(pageId: string, token: string, url: string, mimeDado
 }
 
 /** Instagram: se manda por enlace (imagen, video o audio). Lo demás va como enlace en el texto. */
-function tipoInstagram(url: string, mime: string): 'image' | 'video' | 'audio' | null {
+function tipoInstagram(url: string, mime: string): 'image' | 'video' | 'audio' | 'file' | null {
   const m = mime.toLowerCase()
   if (/^image\/(jpeg|png)$/.test(m) || (!m && (/\/image\/upload\//.test(url) || /\/m\/.+\.(jpe?g|png)\?/i.test(url)))) return 'image'
   if (m.startsWith('video/') || (!m && /(\/video\/upload\/|\/m\/).+\.(mp4|mov|webm)(\?|$)/i.test(url))) return 'video'
   if (m.startsWith('audio/')) return 'audio'
+  // Instagram recibe PDF de hasta 25 MB como archivo (1-dic); los demás documentos siguen como enlace.
+  if (m === 'application/pdf' || (!m && /\.pdf(\?|$)/i.test(url))) return 'file'
   return null
 }
 
@@ -433,15 +435,16 @@ export async function enviarPorPagina(m: MsgPagina): Promise<{ mid: string; extr
     } else {
       if (!archivoPermitido(fuente)) throw new ErrorEnvio('El archivo no está en la Nube del CRM: vuelve a adjuntarlo')
       const tipo = esAudio ? 'audio' : tipoInstagram(fuente, mime)
-      // Instagram por enlace no recibe bien los documentos de la Nube (salen sin tipo): van como enlace.
+      // Instagram recibe imágenes, video, audio y PDF; los demás documentos van como enlace en el texto.
       // 25-nov: ningún archivo salía (Meta 100/2018007 «Upload failed»). Ahora va como dice la API de Instagram
       // (`attachments`) y con el enlace directo del bucket, para que Meta lo baje sin pasar por walicrm.com.
       if (tipo) {
         const directo = await (await import('../almacen')).enlaceDirecto(fuente).catch(e => { logger.warn(`[CRM páginas] sin enlace directo del archivo para Instagram: ${(e as Error)?.message ?? e}`); return null })
-        // 1-dic: con `attachments` como objeto suelto (el ejemplo de una sola imagen) Meta respondía «Field
-        // message[attachments][0] must be a valid json object» y ningún archivo salía (20 de Nacarbe del 26-nov): va como
-        // lista, la otra forma que documenta Meta (de 1 a 10 archivos).
-        partes.push({ attachments: [{ type: tipo, payload: { url: directo || fuente } }] })
+        // 1-dic, como dice la documentación de Meta (Send Messages, API de Instagram con inicio de sesión de Instagram):
+        // las imágenes van en `attachments` como lista (con objeto suelto fallaban todas: «Field message[attachments][0]
+        // must be a valid json object», 20 de Nacarbe del 26-nov); audio, video y PDF van en `attachment`, un objeto.
+        const adjunto = { type: tipo, payload: { url: directo || fuente } }
+        partes.push(tipo === 'image' ? { attachments: [adjunto] } : { attachment: adjunto })
       }
       else texto = texto ? `${texto}\n\n${nombre}: ${fuente}` : `${nombre}: ${fuente}`
     }
