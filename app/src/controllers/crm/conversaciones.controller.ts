@@ -174,10 +174,10 @@ export async function buscarMensajes(req: Request, res: Response) {
   if (!convs.length) return ApiResponse.success(res, [])
   const deConv = new Map(convs.map(c => [c.id, c]))
   const filas = await prisma.$queryRaw<{ id: string; conversacion_id: number; tipo: string; datos: Prisma.JsonValue; created_at: Date }[]>`
-    SELECT id, conversacion_id, tipo, datos, created_at FROM crm_mensajes
+    SELECT id, conversacion_id, tipo, datos, "createdAt" AS created_at FROM crm_mensajes
     WHERE espacio_id = ${espacioActual()} AND conversacion_id = ANY(${[...deConv.keys()]}::int[])
       AND tipo IN ('in', 'out', 'note', 'bot') AND wali_texto_busqueda(datos) LIKE ${patron}
-    ORDER BY created_at DESC LIMIT 60`
+    ORDER BY "createdAt" DESC LIMIT 60`
   return ApiResponse.success(res, filas.map(f => {
     const c = deConv.get(f.conversacion_id)!, k = c.contacto, { texto, archivo } = textoDeMensaje(f.tipo, obj(f.datos))
     return {
