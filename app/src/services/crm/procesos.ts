@@ -287,6 +287,8 @@ export async function cadaDiezMinutos() {
     await pasoPorEspacio('regla de 48 horas sin respuesta', revisarSinRespuesta)
     await pasoPorEspacio('resumen diario de pendientes', procesarResumenDiario)
     // Los tokens de Instagram duran 60 días: los que tienen más de 30 se renuevan (renovarTokensInstagram mira la fecha de cada uno).
+    // Registros de Wali como contactos del espacio propio: su etiqueta de estado según el plan (leadsWali.ts, 30-nov).
+    await paso('estado de los registros de Wali', () => import('./leadsWali').then(m => m.sincronizarEstadosLeads()))
     await paso('tokens de Instagram', () => import('./instagram').then(m => m.renovarTokensInstagram()))
     // WhatsApp (13-oct): cada conexión, una vez al día, se revisa en Meta; si se cayó, aviso y franja roja (caidas.ts).
     await pasoPorEspacio('conexiones de WhatsApp', () => import('./caidas').then(m => m.revisarConexionesWhatsapp()))

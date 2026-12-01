@@ -924,5 +924,106 @@ const ERRORES = {
   } else if (err) error('entrar', ERRORES[err] || ERRORES.google);
 })();
 </script>
+<script>
+/* ── Número de contacto en el registro (maqueta aprobada «Registro con número de contacto», 30-nov). El registro solo pedía nombre, empresa, correo y contraseña: sin número no
+   había cómo hacerle seguimiento a quien se registra. Ahora pide el WhatsApp (obligatorio, con el país; también a quien
+   entra con Google) y deja una casilla aparte, sin marcar, para recibir novedades y ofertas. El aviso bajo el número dice
+   para qué se usa (la cuenta, la prueba, los pagos y el soporte), como piden Meta y la Ley 1581. ── */
+(() => {
+  // La lista de países es la de src/data/paises.ts (Colombia de primera), igual que el teléfono del CRM (40-ajustes.js).
+  const PAISES = ((window.ENTRAR && window.ENTRAR.paises) || [['CO', 'Colombia', '57']]).map(([iso, nombre, ind]) => [nombre, ind, iso]);
+  // Bandera en imagen de flagcdn, como banderaTel del CRM: Windows no pinta las banderas en emoji.
+  const bandera = iso => `<span class="tel-f" aria-hidden="true">${iso}<img src="https://flagcdn.com/w40/${iso.toLowerCase()}.png" srcset="https://flagcdn.com/w80/${iso.toLowerCase()}.png 2x" alt="" loading="lazy"></span>`;
+  let pais = PAISES[0];
+  const empresa = document.getElementById('re-empresa').closest('.campo');
+  const FLECHA = '<svg class="pa-fl" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+  empresa.insertAdjacentHTML('afterend', `<div class="campo" id="re-campo-tel"><label for="re-tel">Número de contacto</label>
+    <div class="entrada tel"><button type="button" class="pais" id="re-pais" aria-haspopup="listbox" aria-expanded="false" aria-label="País: ${pais[0]}"><span id="re-pais-b">${bandera(pais[2])}</span><span id="re-pais-c">+${pais[1]}</span>${FLECHA}</button><input id="re-tel" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="300 123 4567"></div></div>`);
+  document.querySelector('#f-registro .pri').insertAdjacentHTML('beforebegin', `<label class="acepto"><input type="checkbox" id="re-novedades"><span class="caja" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></svg></span><span>También quiero recibir novedades y ofertas de Wali por WhatsApp</span></label>`);
+
+  // El selector de país: lista propia en portal a body, con buscador (nada de desplegables del navegador).
+  const btn = document.getElementById('re-pais');
+  let menu = null;
+  const pintarLista = q => {
+    const t = String(q || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    const l = PAISES.filter(p => !t || p[0].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').includes(t) || p[1].startsWith(t.replace('+', '')));
+    const ul = menu.querySelector('.pa-l'); ul.replaceChildren();
+    ul.insertAdjacentHTML('beforeend', l.length ? l.map(p => `<button type="button" role="option" data-pa="${PAISES.indexOf(p)}" aria-selected="${p === pais}">${bandera(p[2])}<span>${p[0]}</span><b>+${p[1]}</b></button>`).join('') : '<p class="pa-vacio">Ningún país con ese nombre</p>');
+  };
+  const cerrar = () => { if (!menu) return; const m = menu; menu = null; btn.setAttribute('aria-expanded', 'false'); m.classList.add('sale'); setTimeout(() => m.remove(), 140); };
+  const abrir = () => {
+    if (menu) return cerrar();
+    menu = document.createElement('div'); menu.className = 'pa-menu'; menu.setAttribute('role', 'listbox');
+    menu.insertAdjacentHTML('beforeend', '<label class="pa-q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input placeholder="Buscar país" aria-label="Buscar país"></label><div class="pa-l"></div>');
+    document.body.append(menu);
+    const r = btn.closest('.entrada').getBoundingClientRect();
+    menu.style.left = r.left + 'px'; menu.style.top = (r.bottom + 6) + 'px'; menu.style.width = Math.min(r.width, 320) + 'px';
+    menu.style.maxHeight = `min(320px, calc(100dvh - ${Math.round(r.bottom + 18)}px))`;
+    pintarLista('');
+    btn.setAttribute('aria-expanded', 'true');
+    const q = menu.querySelector('input'); q.addEventListener('input', () => pintarLista(q.value)); if (matchMedia('(pointer:fine)').matches) q.focus();
+    menu.addEventListener('click', e => { const b = e.target.closest('[data-pa]'); if (!b) return; pais = PAISES[+b.dataset.pa]; document.getElementById('re-pais-c').textContent = '+' + pais[1]; const bb = document.getElementById('re-pais-b'); bb.replaceChildren(); bb.insertAdjacentHTML('beforeend', bandera(pais[2])); btn.setAttribute('aria-label', 'País: ' + pais[0]); cerrar(); document.getElementById('re-tel').focus(); });
+  };
+  btn.addEventListener('click', e => { e.stopPropagation(); abrir(); });
+  document.addEventListener('click', e => { if (menu && !menu.contains(e.target)) cerrar(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && menu) { cerrar(); btn.focus(); } });
+  addEventListener('resize', cerrar);
+
+  // Antes de crear la cuenta: el número debe tener los dígitos del país (en Colombia, 10 y empieza por 3).
+  const digitos = () => document.getElementById('re-tel').value.replace(/\D/g, '');
+  document.addEventListener('submit', e => {
+    if (e.target.id !== 'f-registro') return;
+    const d = digitos(), tel = document.getElementById('re-tel');
+    tel.removeAttribute('aria-invalid');
+    const mal = pais[2] === 'CO' ? !/^3\d{9}$/.test(d) : d.length < 6 || d.length > 15;
+    // El nombre y la empresa se revisan primero (los revisa el formulario); el número va después de ellos.
+    const nombre = document.getElementById('re-nombre').value.trim(), emp = document.getElementById('re-empresa').value.trim();
+    if (nombre.split(/\s+/).length < 2 || !emp) return;
+    if (mal) { e.preventDefault(); e.stopImmediatePropagation(); tel.setAttribute('aria-invalid', 'true'); error('registro', !d ? 'Escribe tu número de contacto.' : pais[2] === 'CO' ? 'Revisa el número: en Colombia un celular tiene 10 dígitos y empieza por 3.' : 'Revisa el número: escríbelo sin el indicativo del país.', 're-tel'); }
+  }, true);
+  // Con Google solo faltan la empresa y el número: el subtítulo lo dice.
+  const googleAntes = modoGoogle;
+  modoGoogle = function(){ const r = googleAntes.apply(this, arguments); const sub = document.getElementById('re-sub'); if (sub) sub.textContent = 'Último paso: tu empresa y tu WhatsApp. Tu empresa tendrá su propio espacio.'; return r; };
+  // Al servidor van el número completo (+indicativo) y si quiere novedades.
+  const apiAntes = api;
+  api = function(ruta, datos){ if (ruta === 'registro' && datos) datos = { ...datos, telefono: '+' + pais[1] + digitos(), novedades: document.getElementById('re-novedades').checked }; return apiAntes(ruta, datos); };
+
+  document.head.insertAdjacentHTML('beforeend', `<style>
+.entrada.tel{display:flex;gap:8px}
+.entrada.tel input{flex:1;min-width:0}
+.pais{flex:none;display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 10px 0 12px;border:1px solid var(--linea);border-radius:10px;background:var(--campo);color:var(--texto);font:inherit;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;cursor:pointer;transition:background .15s,border-color .15s,scale .12s cubic-bezier(.23,1,.32,1)}
+.pais:hover,.pais[aria-expanded="true"]{background:var(--campo-foco);border-color:var(--linea-2)}
+.pais:active{scale:.97}
+.pa-fl{width:14px;height:14px;fill:none;stroke:var(--texto-2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s cubic-bezier(.23,1,.32,1)}
+.pais[aria-expanded="true"] .pa-fl{transform:rotate(180deg)}
+.pa-menu{position:fixed;z-index:400;display:flex;flex-direction:column;background:#15151b;border:1px solid var(--linea-2);border-radius:12px;box-shadow:0 22px 50px -18px rgba(0,0,0,.7);overflow:hidden;transform-origin:top left;animation:pa-in .18s cubic-bezier(.23,1,.32,1)}
+.pa-menu.sale{animation:pa-out .14s cubic-bezier(.4,0,1,1) forwards}
+@keyframes pa-in{from{opacity:0;transform:translateY(-4px) scale(.97)}}
+@keyframes pa-out{to{opacity:0;transform:translateY(-4px) scale(.97)}}
+.pa-q{flex:none;display:flex;align-items:center;gap:8px;margin:8px;padding:0 10px;height:36px;border:1px solid var(--linea);border-radius:9px;background:var(--campo)}
+.pa-q svg{width:15px;height:15px;flex:none;fill:none;stroke:var(--texto-3);stroke-width:2;stroke-linecap:round}
+.pa-q input{flex:1;min-width:0;border:0;background:none;color:var(--texto);font:inherit;font-size:13.5px;outline:none}
+.pa-l{overflow-y:auto;padding:0 6px 6px;overscroll-behavior:contain}
+.pa-l button{display:flex;align-items:center;width:100%;gap:10px;padding:9px 10px;border:0;border-radius:8px;background:none;color:var(--texto);font:inherit;font-size:13.5px;text-align:left;cursor:pointer}
+.pa-l button:hover{background:#1f1f27}
+.pa-l button b{margin-left:auto;font-weight:500;color:var(--texto-2);font-variant-numeric:tabular-nums}
+.pa-l button[aria-selected="true"]{background:rgba(255,210,31,.1)}
+.pa-l button[aria-selected="true"] b{color:var(--amarillo)}
+.pa-vacio{padding:12px 10px;font-size:13px;color:var(--texto-3)}
+#re-pais-b{display:inline-flex}
+.tel-f{position:relative;display:inline-grid;place-items:center;width:21px;height:15px;border-radius:3px;overflow:hidden;background:#26262f;font-size:9px;font-weight:600;color:var(--texto-3);box-shadow:0 0 0 1px rgba(255,255,255,.08);flex:none}
+.tel-f img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.acepto{display:flex;align-items:flex-start;gap:10px;font-size:13px;line-height:1.45;color:var(--texto-2);cursor:pointer}
+.acepto input{position:absolute;opacity:0;width:1px;height:1px}
+.acepto .caja{flex:none;display:grid;place-items:center;width:18px;height:18px;margin-top:1px;border:1px solid var(--linea-2);border-radius:5px;background:var(--campo);transition:background .15s,border-color .15s,scale .12s cubic-bezier(.23,1,.32,1)}
+.acepto .caja svg{width:12px;height:12px;fill:none;stroke:#0a0a0d;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:24;stroke-dashoffset:24;transition:stroke-dashoffset .22s cubic-bezier(.23,1,.32,1)}
+.acepto input:checked + .caja{background:var(--amarillo);border-color:var(--amarillo)}
+.acepto input:checked + .caja svg{stroke-dashoffset:0}
+.acepto:active .caja{scale:.92}
+.acepto input:focus-visible + .caja{outline:2px solid var(--amarillo);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.pa-menu,.pa-menu.sale{animation:none}.acepto .caja svg,.pa-fl{transition:none}}
+</style>`);
+})();
+</script>
 </body>
 </html>

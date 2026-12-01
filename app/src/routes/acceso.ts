@@ -87,7 +87,12 @@ router.post('/registro', limiteRegistro, asyncHandler(async (req: Request, res: 
     email: z.string().trim().toLowerCase().email('Escribe un correo válido').max(200).optional(),
     password: claveValida.optional(),
     google: z.boolean().optional(),
+    // Número de contacto (30-nov): obligatorio, completo con el indicativo («+573001234567»). Novedades: la casilla aparte.
+    telefono: z.string().trim().regex(/^\+\d{8,15}$/, 'Escribe tu número de contacto con el indicativo del país'),
+    novedades: z.boolean().optional(),
   }).parse(req.body)
+  // En Colombia un celular tiene 10 dígitos y empieza por 3.
+  if (d.telefono.startsWith('+57') && !/^\+573\d{9}$/.test(d.telefono)) throw new ValidationError('Revisa el número: en Colombia un celular tiene 10 dígitos y empieza por 3.')
   let email: string, foto: string | null = null, clave: string
   if (d.google) {
     const g = deGoogle(req)
@@ -106,12 +111,14 @@ router.post('/registro', limiteRegistro, asyncHandler(async (req: Request, res: 
   try {
     user = await prisma.$transaction(async tx => {
       await tx.crmEspacio.create({ data: { id: espacioId, nombre: d.empresa, plan: 'starter', estadoPlan: 'prueba', pruebaHasta: new Date(Date.now() + DIAS_PRUEBA * 864e5) } })
-      const u = await tx.user.create({ data: { email, nombre: d.nombre, image: foto, role: 'ADMIN', passwordHash } })
+      const u = await tx.user.create({ data: { email, nombre: d.nombre, telefono: d.telefono, image: foto, role: 'ADMIN', passwordHash } })
       await tx.crmMiembro.create({ data: { espacioId, userId: u.id } })
       // La empresa empieza desde cero: sin las etapas, etiquetas ni reglas de ejemplo (6-oct).
       await tx.crmAjuste.createMany({ data: ajustesIniciales(espacioId), skipDuplicates: true })
       // Al crear la cuenta aceptó los términos, el uso aceptable y la política de datos: queda la prueba.
       await tx.consentimiento.create({ data: { userId: u.id, email, tipo: d.google ? 'registro-google' : 'registro', version: VERSION_DOCUMENTOS, ip: req.ip ?? null, userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300) || null } })
+      // La casilla de novedades por WhatsApp, marcada: queda la prueba del permiso (Meta y la Ley 1581 lo piden).
+      if (d.novedades) await tx.consentimiento.create({ data: { userId: u.id, email, tipo: 'novedades-whatsapp', version: VERSION_DOCUMENTOS, ip: req.ip ?? null, userAgent: String(req.headers['user-agent'] ?? '').slice(0, 300) || null } })
       return u
     })
   } catch (e) {
@@ -120,6 +127,10 @@ router.post('/registro', limiteRegistro, asyncHandler(async (req: Request, res: 
   }
   res.clearCookie(COOKIE_GOOGLE, { path: RUTA_COOKIE })
   logger.info({ evento: 'REGISTRO', espacioId, userId: user.id, google: !!d.google })
+  // Queda como contacto en el espacio propio de NexCode97 para el seguimiento (leadsWali.ts); si falla, el registro sigue.
+  const lead = { nombre: d.nombre, email, telefono: d.telefono, empresa: d.empresa, espacioId, novedades: !!d.novedades }
+  void import('../services/crm/leadsWali').then(m => m.registrarLead(lead))
+    .catch(err => logger.error({ error: (err as Error)?.message }, '[Wali leads] no se pudo guardar el registro como contacto'))
   await abrirSesion(req, res, user)
   return ApiResponse.created(res, { ok: true })
 }))
