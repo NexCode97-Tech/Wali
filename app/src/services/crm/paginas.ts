@@ -438,7 +438,10 @@ export async function enviarPorPagina(m: MsgPagina): Promise<{ mid: string; extr
       // (`attachments`) y con el enlace directo del bucket, para que Meta lo baje sin pasar por walicrm.com.
       if (tipo) {
         const directo = await (await import('../almacen')).enlaceDirecto(fuente).catch(e => { logger.warn(`[CRM páginas] sin enlace directo del archivo para Instagram: ${(e as Error)?.message ?? e}`); return null })
-        partes.push({ attachments: { type: tipo, payload: { url: directo || fuente } } })
+        // 1-dic: con `attachments` como objeto suelto (el ejemplo de una sola imagen) Meta respondía «Field
+        // message[attachments][0] must be a valid json object» y ningún archivo salía (20 de Nacarbe del 26-nov): va como
+        // lista, la otra forma que documenta Meta (de 1 a 10 archivos).
+        partes.push({ attachments: [{ type: tipo, payload: { url: directo || fuente } }] })
       }
       else texto = texto ? `${texto}\n\n${nombre}: ${fuente}` : `${nombre}: ${fuente}`
     }
