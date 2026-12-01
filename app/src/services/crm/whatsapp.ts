@@ -756,6 +756,13 @@ export async function enviarPorWhatsapp(msgId: string): Promise<void> {
     // Con el plan vencido no se responde a los clientes (plan.ts, 17-nov): queda «no enviado» con el porqué.
     porPlan = await sinResponder(espacioActual())
     if (porPlan) throw new ErrorEnvio(porPlan)
+    // Meta bloqueó temporalmente esta cuenta (368, bloqueoMeta.ts): los mensajes automáticos (sin autor) no se intentan
+    // mientras dure la pausa, para no alargar el bloqueo. Los que escribe una persona sí se intentan.
+    if (!m.autorId) {
+      const { pausaMeta, nombreCanalMeta, horaColombia } = await import('./bloqueoMeta')
+      const hasta = await pausaMeta(m.conversacion)
+      if (hasta) throw new ErrorEnvio(`Meta bloqueó temporalmente ${nombreCanalMeta(m.conversacion.canal)} de esta cuenta: los mensajes automáticos se reanudan a las ${horaColombia(hasta)}`)
+    }
     // Chat de la página web: no hay a quién mandarlo; queda enviado y la burbuja lo trae (chatWeb.ts).
     if (m.conversacion.canal === 'web') {
       const f = await prisma.crmMensaje.update({ where: { id: msgId }, data: { estado: 'enviado', error: null } })
@@ -828,6 +835,8 @@ export async function enviarPorWhatsapp(msgId: string): Promise<void> {
     // Token vencido o sin permiso: la cuenta de Meta queda con el problema a la vista en Líneas de WhatsApp (6-oct),
     // no solo en el mensaje que falló.
     if (e instanceof ErrorMeta && TOKEN_MALO.has(e.codigo)) await marcarCuentaConError(msgId, explicarErrorMeta({ code: e.codigo, message: e.textoMeta })).catch(() => {})
+    // Bloqueo temporal de Meta (368): pausa los automáticos de esta salida y avisa a los administradores (bloqueoMeta.ts).
+    if (e instanceof ErrorMeta && e.codigo === 368 && convId) await (await import('./bloqueoMeta')).alBloqueoMeta(convId).catch(err => logger.warn(`[CRM Meta] no se pudo registrar el bloqueo: ${(err as Error)?.message ?? err}`))
     try {
       const f = await prisma.crmMensaje.update({ where: { id: msgId }, data: { estado: 'fallido', error: texto.slice(0, 1000) } })
       emitirMsg(f.conversacionId, f)

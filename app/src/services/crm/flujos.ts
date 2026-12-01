@@ -814,7 +814,8 @@ class Corrida {
       fin: `Flujo ${n} terminado${dice}. ${destino}`,
       lider: `Flujo ${n} terminado: escribió en vez de elegir una opción${piezas.length ? ` (${piezas.join(', ')})` : ''}. Queda sin asignar para que el líder la reparta.`,
       vencido: `Flujo ${n} terminado: no respondió en ${fin.tipo === 'vencido' ? fin.minutos : ESPERA_DEFECTO} minutos${piezas.length ? ` (${piezas.join(', ')})` : ''}. ${destino}`,
-      fallo: `Flujo ${n} terminado: no se pudo enviar un mensaje por WhatsApp${fin.tipo === 'fallo' && fin.error ? ` (${fin.error.slice(0, 300)})` : ''}. ${destino}`,
+      // El canal real de la conversación (1-dic: en Instagram decía «por WhatsApp»).
+      fallo: `Flujo ${n} terminado: no se pudo enviar un mensaje por ${({ wa: 'WhatsApp', ig: 'Instagram', fb: 'Messenger', tg: 'Telegram', tt: 'TikTok', mail: 'correo', web: 'el chat de la página' } as Record<string, string>)[this.conv.canal] ?? 'el canal'}${fin.tipo === 'fallo' && fin.error ? ` (${fin.error.slice(0, 300)})` : ''}. ${destino}`,
       apagado: `Flujo ${n} terminado: el flujo se apagó o se borró mientras corría${piezas.length ? ` (${piezas.join(', ')})` : ''}. ${destino}`,
       error: `Flujo ${n} terminado por un error${fin.tipo === 'error' ? `: ${fin.error.slice(0, 200)}` : ''}. ${destino}`,
       tomada: `Flujo ${n} terminado: ${fin.tipo === 'tomada' ? fin.quien : 'una persona'} tomó la conversación.`,
@@ -1017,6 +1018,16 @@ export async function flujoIniciar(ctx: CtxEntrante): Promise<boolean> {
         await guardarMensaje(conv.id, { ev: 'flow', t: `No corre ${uno ? 'el flujo' : 'ningún flujo'} ${n}: ${porque}. Pasa al reparto.` }, { autorId: null, por: null })
       }
       return false
+    }
+
+    // Meta bloqueó temporalmente esta cuenta (bloqueoMeta.ts): el flujo no arranca hasta que pase la pausa.
+    {
+      const { pausaMeta, nombreCanalMeta, horaColombia } = await import('./bloqueoMeta')
+      const hasta = await pausaMeta(conv)
+      if (hasta) {
+        await guardarMensaje(conv.id, { ev: 'flow', t: `No corre el flujo ${f.n}: Meta bloqueó temporalmente ${nombreCanalMeta(conv.canal)} de esta cuenta y los mensajes automáticos están en pausa hasta las ${horaColombia(hasta)}. Pasa al reparto.` }, { autorId: null, por: null })
+        return false
+      }
     }
 
     // ¿Ya lo conocemos? Cliente registrado, conversaciones anteriores o dueño.

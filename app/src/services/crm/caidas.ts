@@ -26,15 +26,15 @@ const obj = (v: unknown): Json => (v && typeof v === 'object' && !Array.isArray(
 const UN_DIA = 864e5
 
 /** Los administradores del espacio actual (quienes pueden reconectar): id, nombre y correo. */
-async function administradores() {
+export async function administradores() {
   const ids = (await usuariosCrm(true)).filter(u => configura(u.rol)).map(u => u.id)
   if (!ids.length) return []
   return prismaGlobal.user.findMany({ where: { id: { in: ids }, suspendido: false }, select: { id: true, nombre: true, email: true } })
 }
 
-const urlCrm = () => { const v = (process.env.CRM_URL ?? '').trim().replace(/\/+$/, ''); return /^https?:\/\/[^\s"'<>?#]+$/.test(v) ? v : null }
+export const urlCrm = () => { const v = (process.env.CRM_URL ?? '').trim().replace(/\/+$/, ''); return /^https?:\/\/[^\s"'<>?#]+$/.test(v) ? v : null }
 
-async function enviarCorreo(para: string, asunto: string, html: string, texto: string) {
+export async function enviarCorreo(para: string, asunto: string, html: string, texto: string) {
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
