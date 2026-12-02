@@ -144,7 +144,7 @@ async function enviarCorreo(para: string, asunto: string, html: string, texto: s
   const r = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ from: process.env.CRM_CORREO_DE || process.env.RESEND_FROM_EMAIL || 'NexCode97 <hola@nexcode97.com>', reply_to: process.env.CRM_CORREO_AYUDA || 'nexcode97@gmail.com', to: [para], subject: asunto, html, text: texto }),
+    body: JSON.stringify({ from: process.env.CRM_CORREO_DE || process.env.RESEND_FROM_EMAIL || 'Wali <no-reply@walicrm.com>', to: [para], subject: asunto, html, text: texto }),
     signal: AbortSignal.timeout(15_000),
   })
   if (!r.ok) throw new Error(`Resend ${r.status}: ${(await r.text()).slice(0, 200)}`)
@@ -179,7 +179,7 @@ ${enlace}
 
 Si no pediste este cambio, ignora este correo: tu contraseña sigue igual.
 
-NexCode97 · ${process.env.CRM_CORREO_AYUDA || 'nexcode97@gmail.com'}`)
+Wali · Desarrollado por NexCode97`)
 }
 
 router.post('/recuperar', limiteRecuperar, asyncHandler(async (req: Request, res: Response) => {

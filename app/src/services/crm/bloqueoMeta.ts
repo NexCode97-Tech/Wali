@@ -76,21 +76,22 @@ async function avisarAdministradores(red: string, cual: string, hasta: Date) {
   const base = urlCrm()
   if (!process.env.RESEND_API_KEY || !base) return
   const empresa = (await prismaGlobal.crmEspacio.findUnique({ where: { id: espacioActual() }, select: { nombre: true } }))?.nombre ?? 'tu empresa'
-  const consejo = `Mientras dure, Meta rechaza los mensajes de esa cuenta, también los que se escriben a mano. Suele durar de unas horas a unos días. Para que no vuelva a pasar, evita los mensajes automáticos repetidos (como pedir varias veces que elijan una opción) y revisa en la app de ${red}, en Configuración › Estado de la cuenta, si Meta dejó una advertencia.`
+  // Maqueta aprobada el 2-dic: sin botón (lo que hay que hacer pasa en la app de Meta, no en Wali).
+  const consejo = `Mientras dure, Meta tampoco recibe los mensajes escritos a mano. Abre la app de ${red}, ve a Configuración, Estado de la cuenta, y mira si Meta dejó una advertencia.`
+  const asunto = `Meta pausó tu ${red} hasta las ${horaColombia(hasta)}`
   for (const a of admins) {
     if (!a.email) continue
-    const hola = a.nombre ? `Hola, ${a.nombre.split(' ')[0]}` : 'Hola'
+    const nombre = a.nombre ? a.nombre.split(' ')[0] : ''
     const html = correoMarca({
-      preencabezado: `Meta bloqueó temporalmente ${red} de ${empresa}.`,
-      titulo: hola,
+      preencabezado: `Pausamos los mensajes automáticos de ${cual} hasta las ${horaColombia(hasta)}`,
+      titulo: nombre ? `${nombre}, Meta pausó tu ${red}` : `Meta pausó tu ${red}`,
       parrafos: [
-        `Meta bloqueó temporalmente los mensajes de <strong style="color:#0a0a0d">${escaparHtml(cual)}</strong> en <strong style="color:#0a0a0d">${escaparHtml(empresa)}</strong>.`,
-        `Pausamos los mensajes automáticos del CRM (flujos, agente de IA y reglas) hasta las ${escaparHtml(horaColombia(hasta))}, hora de Colombia, para no alargar el bloqueo.`,
+        `Meta bloqueó temporalmente los mensajes de <strong style="color:#0a0a0d">${escaparHtml(cual)}</strong>. Para no alargar el bloqueo, dejamos en pausa los flujos, el agente de IA y las reglas hasta las <strong style="color:#0a0a0d">${escaparHtml(horaColombia(hasta))}</strong>, hora de Colombia.`,
       ],
-      boton: { texto: 'Abrir el CRM', url: `${base}/` },
       aviso: escaparHtml(consejo),
+      motivo: `Te escribimos porque eres administrador de ${empresa} en Wali.`,
     })
-    const plano = `${hola}.\n\nMeta bloqueó temporalmente los mensajes de ${cual} en ${empresa}. Pausamos los mensajes automáticos del CRM hasta las ${horaColombia(hasta)}, hora de Colombia, para no alargar el bloqueo.\n\n${consejo}\n\nEntra al CRM: ${base}/`
-    try { await enviarCorreo(a.email, titulo, html, plano) } catch (e) { logger.warn(`[CRM Meta] correo a ${a.id}: ${(e as Error).message}`) }
+    const plano = `${nombre ? nombre + ', m' : 'M'}eta pausó tu ${red}.\n\nMeta bloqueó temporalmente los mensajes de ${cual}. Para no alargar el bloqueo, dejamos en pausa los flujos, el agente de IA y las reglas hasta las ${horaColombia(hasta)}, hora de Colombia.\n\n${consejo}\n\nTe escribimos porque eres administrador de ${empresa} en Wali.\n\nDesarrollado por NexCode97`
+    try { await enviarCorreo(a.email, asunto, html, plano) } catch (e) { logger.warn(`[CRM Meta] correo a ${a.id}: ${(e as Error).message}`) }
   }
 }

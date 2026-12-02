@@ -15,14 +15,14 @@
 <meta property="og:url" content="https://walicrm.com/cookies">
 <meta property="og:title" content="Wali · La operación comercial de tu empresa, en una sola bandeja">
 <meta property="og:description" content="WhatsApp, Instagram, Messenger y tu web en una sola bandeja, con reparto por turnos y un agente de IA que responde las 24 horas.">
-<meta property="og:image" content="https://walicrm.com/wali-compartir-2.png">
+<meta property="og:image" content="https://walicrm.com/wali-compartir-3.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Wali: vende por WhatsApp con un agente de IA que responde 24/7">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Wali · La operación comercial de tu empresa, en una sola bandeja">
 <meta name="twitter:description" content="WhatsApp, Instagram, Messenger y tu web en una sola bandeja, con reparto por turnos y un agente de IA que responde las 24 horas.">
-<meta name="twitter:image" content="https://walicrm.com/wali-compartir-2.png">
+<meta name="twitter:image" content="https://walicrm.com/wali-compartir-3.png">
 <link rel="icon" href="/wali-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="/wali-512.png" sizes="512x512" type="image/png">
 <link rel="apple-touch-icon" href="/wali-180.png">
@@ -78,11 +78,8 @@ p{margin:0}
 
 /* ── Barra superior ── */
 .barra{display:flex;align-items:center;gap:16px;padding:4px 6px}
-.logo{display:flex;align-items:center;gap:8px}
-.logo b{font-family:"Bricolage Grotesque",system-ui,sans-serif;font-weight:800;font-size:25px;letter-spacing:-.02em;line-height:1}
+.logo{display:flex;align-items:center;gap:2.7px}.logo svg{display:block;flex:none;overflow:visible}
 /* El punto de la «i» de wali va en el naranja del logo. */
-.wi{position:relative;display:inline-block}
-.wi::after{content:"";position:absolute;left:50%;top:.035em;width:.2em;height:.2em;margin-left:-.1em;border-radius:50%;background:#FF4D1A}
 .pild{margin-inline:auto;display:flex;gap:4px;background:var(--tarjeta);border-radius:999px;padding:5px;box-shadow:var(--sombra)}
 .pild a{height:38px;display:inline-flex;align-items:center;gap:7px;padding:0 15px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--tinta-2)}
 .pild a.on{background:var(--tinta);color:#fff}
@@ -339,7 +336,7 @@ html.cargando,html.cargando body{overflow:hidden}
 </head>
 <body>
 <script>document.documentElement.classList.add("cargando")</script>
-<div class="w-carga" id="w-carga" role="status" aria-live="polite" aria-label="Cargando wali"><div class="c-centro"><div class="c-burbuja"><svg viewBox="0 0 100 100" aria-hidden="true"><path d="M22 10h56a18 18 0 0 1 18 18v36a18 18 0 0 1-18 18H40L20 98V82a18 18 0 0 1-16-18V28A18 18 0 0 1 22 10z" fill="#FFD21F"/><g class="c-esc" fill="#17140F"><circle cx="34" cy="46" r="6.5"/><circle cx="50" cy="46" r="6.5"/><circle cx="66" cy="46" r="6.5"/></g><circle class="c-onda" cx="92" cy="12" r="11"/><circle class="c-punto" cx="92" cy="12" r="11" fill="#FF4D1A" stroke="#17140F" stroke-width="5"/></svg></div><div class="c-barra" aria-hidden="true"><i></i></div><div class="c-txt" id="w-carga-t">Preparando Wali…</div></div></div>
+<div class="w-carga" id="w-carga" role="status" aria-live="polite" aria-label="Cargando wali"><div class="c-centro"><div class="c-burbuja"><svg viewBox="0 0 100 100" aria-hidden="true"><mask id="wali-carga-cg" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><circle cx="79" cy="17" r="9.2" fill="#000"/></mask><path mask="url(#wali-carga-cg)" d="M31 10h38a18 18 0 0 1 18 18v30a18 18 0 0 1-18 18H45L31.5 90.2Q26 96 26 88V75.1A18 18 0 0 1 13 58V28A18 18 0 0 1 31 10z" fill="#FFD21F"/><g class="c-esc" fill="#17140F"><circle cx="35" cy="43" r="6.2"/><circle cx="50" cy="43" r="6.2"/><circle cx="65" cy="43" r="6.2"/></g><circle class="c-onda" cx="79" cy="17" r="6.5"/><circle class="c-punto" cx="79" cy="17" r="6.5" fill="#FF4D1A"/></svg></div><div class="c-barra" aria-hidden="true"><i></i></div><div class="c-txt" id="w-carga-t">Preparando Wali…</div></div></div>
 <script>(function(){var t=["Preparando Wali…","Conectando tus canales…","Ordenando la bandeja…"],i=0,iv=setInterval(function(){var e=document.getElementById("w-carga-t");if(!e)return clearInterval(iv);i=(i+1)%t.length;e.textContent=t[i];},1600);
 var inicio=Date.now(),listo=false;function fin(){if(listo)return;listo=true;clearInterval(iv);var c=document.getElementById("w-carga");if(!c)return;c.classList.add("fuera");document.documentElement.classList.remove("cargando");setTimeout(function(){c.remove();},500);}
 // Se quita cuando la página y sus letras terminaron de cargar (mínimo 0,9 s para que la animación se vea; máximo 8 s).
@@ -348,7 +345,7 @@ if(document.readyState==="complete")cuandoListo();else window.addEventListener("
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="wali" viewBox="0 0 100 100"><mask id="wm"><rect width="100" height="100" fill="#fff"/><circle cx="79" cy="17" r="9.2" fill="#000"/></mask><path mask="url(#wm)" d="M31 10h38a18 18 0 0 1 18 18v30a18 18 0 0 1-18 18H45L31.5 90.2Q26 96 26 88V75.1A18 18 0 0 1 13 58V28A18 18 0 0 1 31 10z" fill="#FFD21F"/><text x="50" y="60.5" text-anchor="middle" font-family="Bricolage Grotesque, sans-serif" font-weight="800" font-size="57" letter-spacing="-2" fill="#17140F">w</text><circle cx="79" cy="17" r="6.5" fill="#FF4D1A"/></symbol>
+    <symbol id="wali" viewBox="0 0 100 100"><mask id="wali-sim-cs" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><circle cx="79" cy="17" r="9.2" fill="#000"/></mask><g mask="url(#wali-sim-cs)"><path d="M31 10h38a18 18 0 0 1 18 18v30a18 18 0 0 1-18 18H45L31.5 90.2Q26 96 26 88V75.1A18 18 0 0 1 13 58V28A18 18 0 0 1 31 10z" fill="#FFD21F"/><path d="M34.3845 60.5 27.1455 30.404H36.7785L40.426500000000004 53.147H41.338499999999996L45.7845 30.404H56.4435L61.0035 53.147H61.915499999999994L65.5065 30.404H74.8545L67.6725 60.5H55.189499999999995L51.2565 38.441H50.4015L46.6965 60.5Z" fill="#17140F"/></g><circle cx="79" cy="17" r="6.5" fill="#FF4D1A"/></symbol>
     <symbol id="i-pt" viewBox="0 0 24 24"><path d="M8 11.5 4.5 15a2.1 2.1 0 0 0 3 3l2-2M16 12.5 19.5 9a2.1 2.1 0 0 0-3-3l-3.6 3.6a1.6 1.6 0 0 0 0 2.3 1.6 1.6 0 0 0 2.3 0L17 10M11 18l1.2 1.2a2.1 2.1 0 0 0 3-3L13 14" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="i-bandeja" viewBox="0 0 24 24"><path d="M3 13h5l1.5 3h5L16 13h5M5 5h14l2 8v6H3v-6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
     <symbol id="i-bot" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="11" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4v4M9 13h.01M15 13h.01" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
@@ -380,7 +377,7 @@ if(document.readyState==="complete")cuandoListo();else window.addEventListener("
 <div class="marco">
   <header class="barra">
     <button type="button" class="btn sec nav-b" id="nav-b" aria-haspopup="dialog" aria-expanded="false" aria-controls="nav-m" aria-label="Menú"><span class="hb"><i></i><i></i><i></i></span></button>
-    <a class="logo" href="/" aria-label="Wali, inicio"><svg width="34" height="34"><use href="#wali"/></svg><b>wal<span class="wi">ı</span></b></a>
+    <a class="logo" href="/" aria-label="Wali, inicio"><svg width="34" height="34"><use href="#wali"/></svg><svg viewBox="11.0 -822.2 1870.4 1081.8" height="34" width="58.8" aria-hidden="true"><g transform="translate(0.00 0)"><mask id="wali-cab-px" maskUnits="userSpaceOnUse" x="-100" y="-1200" width="2200" height="1400"><rect x="-100" y="-1200" width="2200" height="1400" fill="#fff"/><circle cx="1774.0" cy="-581.7" r="160.0" fill="#000"/></mask><path d="M138.0 0 11.0 -528H180.0L244.0 -129H260.0L338.0 -528H525.0L605.0 -129H621.0L684.0 -528H848.0L722.0 0H503.0L434.0 -387H419.0L354.0 0Z M1010.0 14Q967.0 14 932.5 -2.5Q898.0 -19 878.0 -52.0Q858.0 -85 858.0 -134Q858.0 -180 875.5 -210.0Q893.0 -240 926.5 -258.0Q960.0 -276 1004.5 -286.5Q1049.0 -297 1103.0 -306Q1138.0 -312 1159.5 -317.0Q1181.0 -322 1191.0 -331.5Q1201.0 -341 1201.0 -359Q1201.0 -385 1182.0 -402.0Q1163.0 -419 1124.0 -419Q1098.0 -419 1075.0 -409.5Q1052.0 -400 1036.5 -380.5Q1021.0 -361 1016.0 -331L873.0 -365Q883.0 -413 905.5 -446.5Q928.0 -480 962.0 -501.5Q996.0 -523 1038.5 -532.5Q1081.0 -542 1129.0 -542Q1208.0 -542 1259.0 -515.5Q1310.0 -489 1334.5 -435.0Q1359.0 -381 1359.0 -298V-213Q1359.0 -178 1360.0 -142.5Q1361.0 -107 1362.5 -71.5Q1364.0 -36 1367.0 0H1226.0Q1223.0 -27 1220.0 -60.5Q1217.0 -94 1216.0 -130H1200.0Q1189.0 -90 1162.5 -57.0Q1136.0 -24 1097.5 -5.0Q1059.0 14 1010.0 14ZM1081.0 -101Q1099.0 -101 1117.5 -107.5Q1136.0 -114 1153.5 -126.5Q1171.0 -139 1184.0 -158.5Q1197.0 -178 1203.0 -203L1201.0 -267L1224.0 -265Q1208.0 -252 1186.5 -245.0Q1165.0 -238 1141.5 -233.5Q1118.0 -229 1095.0 -224.5Q1072.0 -220 1054.0 -213.0Q1036.0 -206 1025.5 -194.0Q1015.0 -182 1015.0 -161Q1015.0 -133 1033.5 -117.0Q1052.0 -101 1081.0 -101Z M1443.0 0V-714H1602.0V0Z M1693.0 0V-528H1855.0V0Z" fill="currentColor" mask="url(#wali-cab-px)"/><circle cx="1774.0" cy="-581.7" r="107.4" fill="#FF4D1A"/></g></svg></a>
     <nav class="pild" aria-label="Principal">
       <a href="/#inicio"><svg><use href="#i-bandeja"/></svg>Bandeja</a>
       <a href="/#agente"><svg><use href="#i-bot"/></svg>Agente IA</a>
@@ -433,7 +430,7 @@ if(document.readyState==="complete")cuandoListo();else window.addEventListener("
   </div>
 
   <footer class="pie-pag">
-    <a class="logo" href="/" aria-label="Wali"><svg width="24" height="24"><use href="#wali"/></svg><b style="font-size:19px">wal<span class="wi">ı</span></b></a>
+    <a class="logo" href="/" aria-label="Wali"><svg width="24" height="24"><use href="#wali"/></svg><svg viewBox="11.0 -822.2 1870.4 1081.8" height="24" width="41.5" aria-hidden="true"><g transform="translate(0.00 0)"><mask id="wali-pie-px" maskUnits="userSpaceOnUse" x="-100" y="-1200" width="2200" height="1400"><rect x="-100" y="-1200" width="2200" height="1400" fill="#fff"/><circle cx="1774.0" cy="-581.7" r="160.0" fill="#000"/></mask><path d="M138.0 0 11.0 -528H180.0L244.0 -129H260.0L338.0 -528H525.0L605.0 -129H621.0L684.0 -528H848.0L722.0 0H503.0L434.0 -387H419.0L354.0 0Z M1010.0 14Q967.0 14 932.5 -2.5Q898.0 -19 878.0 -52.0Q858.0 -85 858.0 -134Q858.0 -180 875.5 -210.0Q893.0 -240 926.5 -258.0Q960.0 -276 1004.5 -286.5Q1049.0 -297 1103.0 -306Q1138.0 -312 1159.5 -317.0Q1181.0 -322 1191.0 -331.5Q1201.0 -341 1201.0 -359Q1201.0 -385 1182.0 -402.0Q1163.0 -419 1124.0 -419Q1098.0 -419 1075.0 -409.5Q1052.0 -400 1036.5 -380.5Q1021.0 -361 1016.0 -331L873.0 -365Q883.0 -413 905.5 -446.5Q928.0 -480 962.0 -501.5Q996.0 -523 1038.5 -532.5Q1081.0 -542 1129.0 -542Q1208.0 -542 1259.0 -515.5Q1310.0 -489 1334.5 -435.0Q1359.0 -381 1359.0 -298V-213Q1359.0 -178 1360.0 -142.5Q1361.0 -107 1362.5 -71.5Q1364.0 -36 1367.0 0H1226.0Q1223.0 -27 1220.0 -60.5Q1217.0 -94 1216.0 -130H1200.0Q1189.0 -90 1162.5 -57.0Q1136.0 -24 1097.5 -5.0Q1059.0 14 1010.0 14ZM1081.0 -101Q1099.0 -101 1117.5 -107.5Q1136.0 -114 1153.5 -126.5Q1171.0 -139 1184.0 -158.5Q1197.0 -178 1203.0 -203L1201.0 -267L1224.0 -265Q1208.0 -252 1186.5 -245.0Q1165.0 -238 1141.5 -233.5Q1118.0 -229 1095.0 -224.5Q1072.0 -220 1054.0 -213.0Q1036.0 -206 1025.5 -194.0Q1015.0 -182 1015.0 -161Q1015.0 -133 1033.5 -117.0Q1052.0 -101 1081.0 -101Z M1443.0 0V-714H1602.0V0Z M1693.0 0V-528H1855.0V0Z" fill="currentColor" mask="url(#wali-pie-px)"/><circle cx="1774.0" cy="-581.7" r="107.4" fill="#FF4D1A"/></g></svg></a>
     <a href="/precios">Precios</a><a href="/partners">Partners</a><a href="https://www.nexcode97.com/privacidad">Privacidad</a><a href="https://www.nexcode97.com/terminos">Términos</a><a href="/cookies">Cookies</a>
     <span class="der">Un producto de NexCode97</span>
   </footer>

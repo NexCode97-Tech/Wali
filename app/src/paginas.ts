@@ -224,12 +224,18 @@ router.get('/manifest.webmanifest', (_req: Request, res: Response) => {
   }))
 })
 
-/** El logo de la cabecera de los correos (CRM_CORREO_LOGO): lo cargan Gmail, Outlook y Apple Mail desde otro sitio. */
-router.get('/img/wali-correo.png', (_req: Request, res: Response) => {
-  res.setHeader('Cache-Control', 'public, max-age=604800')
-  res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
-  res.sendFile(join(PANTALLA, 'img', 'wali-correo.png'))
-})
+/**
+ * El logo de la cabecera de los correos (CRM_CORREO_LOGO): lo cargan Gmail, Outlook y Apple Mail desde otro sitio.
+ * wali-correo-claro.png es el imagotipo del 2-dic para el fondo papel; wali-correo.png (fondo oscuro) queda para los
+ * correos que ya se mandaron con la plantilla anterior.
+ */
+for (const archivo of ['wali-correo.png', 'wali-correo-claro.png']) {
+  router.get('/img/' + archivo, (_req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'public, max-age=604800')
+    res.setHeader('Cross-Origin-Resource-Policy', 'cross-origin')
+    res.sendFile(join(PANTALLA, 'img', archivo))
+  })
+}
 
 /** El fondo del chat de prueba de Agentes IA (como el de WhatsApp). */
 router.get('/img/wa-fondo.jpg', (_req: Request, res: Response) => {
