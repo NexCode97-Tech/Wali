@@ -6,11 +6,11 @@
  */
 export const escaparHtml = (t: string) => t.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] as string))
 
-const LOGO = () => process.env.CRM_CORREO_LOGO || 'https://www.nexcode97.com/email/logo-nexcode97.png'
+const LOGO = () => process.env.CRM_CORREO_LOGO || 'https://walicrm.com/crm/img/wali-correo.png'
 const SITIO = () => process.env.CRM_CORREO_SITIO || 'https://www.nexcode97.com'
 const AYUDA = () => process.env.CRM_CORREO_AYUDA || 'nexcode97@gmail.com'
 /** El nombre de la marca en el logo y el pie (CRM_CORREO_MARCA, «Wali»). */
-const MARCA = () => (process.env.CRM_CORREO_MARCA ?? '').trim() || 'NexCode97'
+const MARCA = () => (process.env.CRM_CORREO_MARCA ?? '').trim() || 'Wali'
 /** El nombre del producto en los correos (CRM_CORREO_MARCA, «Wali»). */
 export const marcaCorreo = MARCA
 const FUENTE = "Inter,'Segoe UI',Roboto,Helvetica,Arial,sans-serif"
