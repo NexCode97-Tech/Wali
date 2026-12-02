@@ -409,3 +409,4 @@
 
 - 2-dic: correo de prueba del diseño A (aviso de bloqueo de Meta, logo corregido) enviado a hodmanj59@gmail.com desde el Gmail del usuario. El MCP de Resend no respondió (DNS).
 - 2-dic: la prueba llegó a spam y sin fondos en Gmail del celular. Se blindó la plantilla (bgcolor además de background-color, alt del logo con la letra de la marca, light only). SPF, DKIM y DMARC de walicrm.com y nexcode97.com están bien en Resend; el spam se debe a que la prueba salió desde un Gmail personal con un aviso de cuenta, que Gmail marca como posible suplantación.
+- 2-dic: reenviada la prueba con la plantilla blindada a hodmanj59@gmail.com (desde el Gmail del usuario).
