@@ -69,7 +69,9 @@ async function avisarAdministradores(red: string, cual: string, hasta: Date) {
   const { administradores, urlCrm, enviarCorreo } = await import('./caidas')
   const admins = await administradores()
   const titulo = `Meta bloqueó temporalmente tu ${red}`
-  const texto = `Meta no está aceptando los mensajes de ${cual}. Pausamos los mensajes automáticos (flujos, agente de IA y reglas) hasta las ${horaColombia(hasta)} para no alargar el bloqueo. Revisa en la app de ${red} si Meta dejó una advertencia.`
+  // «7:12 a. m.» ya cierra con punto: no se le pone otro.
+  const hora = horaColombia(hasta), fin = hora.endsWith('.') ? hora : hora + '.'
+  const texto = `Pausamos los mensajes automáticos de ${cual} hasta las ${fin} Revisa en la app de ${red} si Meta dejó una advertencia.`
   for (const a of admins) await avisar({ userId: a.id, autorId: null, tipo: 'CRM_META_BLOQUEO', titulo, texto, url: '/' })
   const base = urlCrm()
   if (!process.env.RESEND_API_KEY || !base) return

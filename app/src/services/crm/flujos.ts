@@ -1025,7 +1025,7 @@ export async function flujoIniciar(ctx: CtxEntrante): Promise<boolean> {
       const { pausaMeta, nombreCanalMeta, horaColombia } = await import('./bloqueoMeta')
       const hasta = await pausaMeta(conv)
       if (hasta) {
-        await guardarMensaje(conv.id, { ev: 'flow', t: `No corre el flujo ${f.n}: Meta bloqueó temporalmente ${nombreCanalMeta(conv.canal)} de esta cuenta y los mensajes automáticos están en pausa hasta las ${horaColombia(hasta)}. Pasa al reparto.` }, { autorId: null, por: null })
+        await guardarMensaje(conv.id, { ev: 'flow', t: `No corre el flujo ${f.n}: Meta bloqueó temporalmente ${nombreCanalMeta(conv.canal)} de esta cuenta y los mensajes automáticos están en pausa hasta las ${horaColombia(hasta).replace(/\.$/, '')}. Pasa al reparto.` }, { autorId: null, por: null })
         return false
       }
     }
