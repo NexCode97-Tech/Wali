@@ -1,15 +1,45 @@
 // Transcriptor de notas de voz. El modelo de Anthropic no recibe audio y Gemini sí: el audio entra, sale texto.
 // Es opcional: sin GEMINI_API_KEY las notas de voz se escuchan pero no se transcriben.
-
-// Google retira modelos sin aviso (gemini-2.5-flash dejó de existir el 19-nov y respondía 404). Se prueban en orden
-// y el que responda queda fijado mientras el servidor siga arriba; un 404 (retirado) o un 429, 500 o 503 (saturado) pasa
-// al siguiente.
-const MODELOS = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-2.5-flash']
+//
+// Google retira modelos sin aviso (gemini-2.5-flash dejó de existir el 19-nov y respondía 404) y los «flash» se saturan
+// por horas (el 2-dic los cuatro respondían 503 mientras los «lite» respondían bien). Por eso la lista no es fija: se le
+// pregunta a Google qué modelos tiene la clave (cada 6 horas), se prueban del más nuevo al más viejo, primero los flash
+// y después los lite, y el que responda queda fijado mientras sirva. Un 404 (retirado) o un 429, 500 o 503 (saturado)
+// pasa al siguiente.
+const RESPALDO = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3-flash-preview']
+const SALTA = [404, 429, 500, 503]
+const SEIS_HORAS = 6 * 60 * 60 * 1000
 let modeloBueno: string | null = null
-const urlModelo = (m: string) => `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`
+let lista: { modelos: string[]; hasta: number } | null = null
+const BASE = 'https://generativelanguage.googleapis.com/v1beta/models'
 
 /** Falla del servicio (sin clave, clave mala, cuota, caída), no del audio: se avisa a Sentry y al cliente no se le muestran detalles. */
 export class ErrorTranscriptor extends Error {}
+
+/** «gemini-3.8-flash» → [3, 8]; sirve para ordenar del más nuevo al más viejo. */
+const version = (m: string) => (m.match(/^gemini-(\d+)(?:\.(\d+))?/) ?? []).slice(1).map(n => Number(n ?? 0))
+const masNuevo = (a: string, b: string) => { const [a1 = 0, a2 = 0] = version(a), [b1 = 0, b2 = 0] = version(b); return b1 - a1 || b2 - a2 }
+
+/** Los modelos de la clave que sirven para transcribir, en el orden en que se prueban. */
+export function ordenarModelos(nombres: string[]): string[] {
+  const sirve = nombres.filter(n => /^gemini-\d+(\.\d+)?-flash(-lite)?(-preview)?$/.test(n))
+  const grupo = (n: string) => (n.endsWith('-preview') ? 2 : n.includes('-lite') ? 1 : 0)
+  return sirve.sort((a, b) => grupo(a) - grupo(b) || masNuevo(a, b))
+}
+
+async function modelosDisponibles(llave: string): Promise<string[]> {
+  if (lista && lista.hasta > Date.now()) return lista.modelos
+  try {
+    const r = await fetch(`${BASE}?pageSize=200`, { headers: { 'x-goog-api-key': llave }, signal: AbortSignal.timeout(10_000) })
+    if (r.ok) {
+      const j = await r.json() as { models?: { name?: string; supportedGenerationMethods?: string[] }[] }
+      const nombres = (j.models ?? []).filter(m => m.supportedGenerationMethods?.includes('generateContent')).map(m => String(m.name ?? '').replace(/^models\//, ''))
+      const modelos = ordenarModelos(nombres)
+      if (modelos.length) { lista = { modelos, hasta: Date.now() + SEIS_HORAS }; return modelos }
+    }
+  } catch { /* sin la lista se usa el respaldo */ }
+  return RESPALDO
+}
 
 export async function transcribirAudio(audio: Buffer, mime: string): Promise<string> {
   const llave = process.env.GEMINI_API_KEY
@@ -20,19 +50,24 @@ export async function transcribirAudio(audio: Buffer, mime: string): Promise<str
       { inline_data: { mime_type: mime.split(';')[0] || 'audio/webm', data: audio.toString('base64') } },
     ] }],
   })
-  const orden = modeloBueno ? [modeloBueno, ...MODELOS.filter(m => m !== modeloBueno)] : MODELOS
+  const modelos = await modelosDisponibles(llave)
+  const orden = modeloBueno && modelos.includes(modeloBueno) ? [modeloBueno, ...modelos.filter(m => m !== modeloBueno)] : modelos
+  const intentos: string[] = []
   let res: Response | null = null
   for (const m of orden) {
-    res = await fetch(urlModelo(m), {
+    res = await fetch(`${BASE}/${m}:generateContent`, {
       method: 'POST',
       headers: { 'x-goog-api-key': llave, 'Content-Type': 'application/json' },
       body: cuerpo,
       signal: AbortSignal.timeout(90_000),
     })
-    // 404: el modelo ya no existe. 429, 500 y 503: está saturado o falló en Google (pasó el 25-nov). Se prueba el siguiente.
-    if (![404, 429, 500, 503].includes(res.status)) { if (res.ok) modeloBueno = m; break }
+    if (res.ok) { modeloBueno = m; break }
+    intentos.push(`${m} ${res.status}`)
+    if (!SALTA.includes(res.status)) break
+    if (res.status === 404 && lista) lista = { ...lista, modelos: lista.modelos.filter(x => x !== m) }
+    if (m === modeloBueno) modeloBueno = null
   }
-  if (!res || !res.ok) throw new ErrorTranscriptor(`Gemini respondió ${res?.status}: ${(await res?.text().catch(() => '') ?? '').slice(0, 300)}`)
+  if (!res || !res.ok) throw new ErrorTranscriptor(`Gemini no transcribió (${intentos.join(', ')}): ${(await res?.text().catch(() => '') ?? '').slice(0, 200)}`)
   const datos = await res.json() as { candidates?: { content?: { parts?: { text?: string }[] } }[] }
   const texto = (datos.candidates?.[0]?.content?.parts ?? []).map(p => p.text ?? '').join('').trim()
   if (!texto || texto === '[inaudible]') throw new Error('No se entendió el audio')
