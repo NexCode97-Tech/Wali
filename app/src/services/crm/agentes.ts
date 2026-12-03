@@ -330,7 +330,7 @@ const ESQUEMA = {
 export async function probarAgente(agente: AgenteMaqueta, historial: TurnoPrueba[], cliente?: Pick<Anthropic, 'messages'>): Promise<RespuestaAgente> {
   const ia = cliente ?? (await motorIA())?.cliente
   if (!ia) {
-    throw new AppError('El chat de prueba no está disponible: conecta un motor de IA en Ajustes del CRM, Integraciones, Motor de IA.', 503)
+    throw new AppError('El chat de prueba no está disponible: conecta un motor de IA en Ajustes del CRM, Integraciones, Motor de IA.', 409)
   }
   const { texto: kb, recortado } = await conocimiento((Array.isArray(agente.kb) ? agente.kb : []).map(String))
   const espacio = espacioActual()
@@ -396,7 +396,7 @@ export async function probarAgente(agente: AgenteMaqueta, historial: TurnoPrueba
   const bruto = r.content.filter((b): b is Anthropic.TextBlock => b.type === 'text').map(b => b.text).join('').trim()
   let salida: { texto?: unknown; pasar?: unknown; datos?: unknown } = {}
   try { salida = JSON.parse(bruto) } catch {
-    if (r.stop_reason === 'max_tokens') throw new AppError('La respuesta del agente salió demasiado larga. Pídele en «Largo» respuestas más cortas y prueba de nuevo.', 502)
+    if (r.stop_reason === 'max_tokens') throw new AppError('La respuesta del agente salió demasiado larga. Pídele en «Largo» respuestas más cortas y prueba de nuevo.', 422)
     salida = { texto: bruto }
   }
   const pasar = obj(salida.pasar), d = obj(salida.datos)

@@ -62,11 +62,15 @@ export const fechaRec = (r: unknown): Date | null => {
 export async function procesarRecordatorios(): Promise<number> {
   const convs = await prisma.crmConversacion.findMany({
     where: { NOT: { recs: { equals: [] } }, estado: { not: 'finalizadas' } },
-    select: { id: true }, orderBy: { id: 'asc' },
+    select: { id: true, recs: true }, orderBy: { id: 'asc' },
   })
   const ahora = Date.now()
+  const vencido = (r0: unknown) => { const x = obj(r0); const f = fechaRec(x); return !x.hecho && !x.avisado && !!f && f.getTime() <= ahora }
   let avisados = 0
-  for (const { id } of convs) {
+  // Solo se bloquean las conversaciones con algún recordatorio vencido. Antes se abría una transacción por cada
+  // conversación con recordatorios, cada minuto, aunque no hubiera nada que avisar; con la base lenta se pasaban
+  // del límite de 5 s (WALI-1D y 1G, 28-nov). Dentro de la transacción se vuelve a revisar con la fila bloqueada.
+  for (const { id } of convs.filter(c => Array.isArray(c.recs) && (c.recs as unknown[]).some(vencido))) {
     const r = await prisma.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM crm_conversaciones WHERE id = ${id} FOR UPDATE`
       const c = await tx.crmConversacion.findUnique({ where: { id }, select: { recs: true, asignadoId: true, contacto: { select: { nombre: true, telefono: true } } } })
