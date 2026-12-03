@@ -81,6 +81,7 @@ Sentry.init({
 
 // Peticiones al propio servidor que se caen: la persona ve que «no carga» y aquí queda con qué dirección y cuándo.
 const fetchOriginal = window.fetch;
+let fallasRed = [];
 if (typeof fetchOriginal === 'function') {
   window.fetch = function (entrada, op) {
     const p = fetchOriginal.apply(this, arguments);
@@ -97,7 +98,13 @@ if (typeof fetchOriginal === 'function') {
         }, e => {
           if (e && e.name === 'AbortError') return;
           if (!navigator.onLine || document.visibilityState !== 'visible') return;
-          Sentry.captureMessage(`Sin conexión con el servidor en ${metodo} ${donde}`, { level: 'warning', tags: { origen: 'peticion', estado: 'red' }, fingerprint: ['peticion', 'red', metodo, donde] });
+          // Una petición suelta que no sale es casi siempre el celular perdiendo señal un momento (los «Me», unos 25
+          // avisos hasta el 2-dic, ninguno con falla del servidor). Se avisa solo si pasa 3 veces en un minuto.
+          const ahora = Date.now();
+          fallasRed = fallasRed.filter(t => ahora - t < 60_000).concat(ahora);
+          if (fallasRed.length < 3) return;
+          fallasRed = [];
+          Sentry.captureMessage(`Sin conexión con el servidor en ${metodo} ${donde} (3 veces en un minuto)`, { level: 'warning', tags: { origen: 'peticion', estado: 'red' }, fingerprint: ['peticion', 'red-repetida'] });
         });
       }
     } catch { /* el vigilante nunca rompe una petición */ }
