@@ -32,6 +32,7 @@ import crmPautaRoutes from './routes/crmPauta'
 import { regresoCrm, webhookCrmManychat, webhookCrmMeta, webhookCrmTelegram, webhookCrmTiktok, webhookCrmWa } from './routes/crmWhatsapp'
 import paginas from './paginas'
 import { servirVigia, tunelVigia } from './routes/vigia'
+import { correoEntrante } from './routes/correoEntrante'
 import metaPrivacidadRoutes from './routes/metaPrivacidad'
 import { calentarAyudaSemantica } from './services/crm/ayudaSemantica'
 
@@ -116,6 +117,7 @@ app.use('/api/crm/whatsapp/webhook', express.raw({ type: '*/*', limit: '5mb' }))
 app.use('/api/crm/meta/webhook', express.raw({ type: '*/*', limit: '5mb' }))
 app.use('/api/crm/tiktok/webhook', express.raw({ type: '*/*', limit: '5mb' }))
 app.use('/api/pagos/whop', express.raw({ type: '*/*', limit: '1mb' }))
+app.use('/api/correo/entrante', express.raw({ type: '*/*', limit: '1mb' }))
 
 // El tiempo real (/api/eventos) no se comprime: gzip retiene cada escritura y el navegador no recibiría nada.
 // Se mira `originalUrl` porque la compresión decide al enviar las cabeceras, ya dentro del router.
@@ -146,6 +148,8 @@ const esAvisoDeCanal = (req: Request) => /^\/api\/crm\/((whatsapp|meta|telegram|
 app.post('/api/vigia', rateLimit({ windowMs: 60 * 1000, max: 30, keyGenerator: ipCliente, standardHeaders: true, legacyHeaders: false, message: '' }),
   express.text({ type: () => true, limit: '200kb' }), (req, res) => { void tunelVigia(req, res) })
 app.get('/vigia.js', servirVigia)
+// Correo que llega a walicrm.com (Resend → aquí → correo de soporte). Ver routes/correoEntrante.ts.
+app.post('/api/correo/entrante', correoEntrante)
 app.use('/api', rateLimit({
   windowMs: 15 * 60 * 1000, max: 3000, skip: esAvisoDeCanal, keyGenerator: ipCliente,
   standardHeaders: true, legacyHeaders: false,
