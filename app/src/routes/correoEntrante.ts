@@ -33,10 +33,25 @@ export function firmaValida(cuerpo: string, id: string, marca: string, firmas: s
   })
 }
 
-async function resend<T>(ruta: string, cuerpo?: unknown): Promise<T> {
-  const r = await fetch(`${API}${ruta}`, {
+/**
+ * fetch con dos reintentos cuando lo que falla es la conexión (no una respuesta con error). El 3-dic el primer correo
+ * de prueba falló con «fetch failed» y al reintentar Resend 7 s después salió bien (WALI-1R): un corte de red no debe
+ * llegar a Sentry ni hacer esperar el correo. El error final dice en qué paso fue.
+ */
+async function pedir(paso: string, url: string, op: RequestInit, espera = [1_000, 3_000]): Promise<globalThis.Response> {
+  for (let i = 0; ; i++) {
+    try { return await fetch(url, op) } catch (e) {
+      const causa = (e as { cause?: { code?: string } }).cause?.code
+      if (i >= espera.length) throw new Error(`${paso}: ${(e as Error).message}${causa ? ` (${causa})` : ''}`)
+      await new Promise(r => setTimeout(r, espera[i]))
+    }
+  }
+}
+
+async function resend<T>(ruta: string, cuerpo?: unknown, llave?: string): Promise<T> {
+  const r = await pedir(cuerpo === undefined ? 'leer el correo en Resend' : 'reenviar el correo', `${API}${ruta}`, {
     method: cuerpo === undefined ? 'GET' : 'POST',
-    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY ?? ''}`, ...(cuerpo === undefined ? {} : { 'Content-Type': 'application/json' }) },
+    headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY ?? ''}`, ...(cuerpo === undefined ? {} : { 'Content-Type': 'application/json' }), ...(llave ? { 'Idempotency-Key': llave } : {}) },
     body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
     signal: AbortSignal.timeout(20_000),
   })
@@ -63,7 +78,7 @@ async function reenviar(emailId: string) {
   if (c.authentication?.dmarc === 'fail') { logger.warn({ evento: 'CORREO_ENTRANTE_DMARC', emailId }); return }
   if (!c.raw?.download_url) throw new Error('Resend no entregó el correo original')
 
-  const crudo = await fetch(c.raw.download_url, { signal: AbortSignal.timeout(30_000) })
+  const crudo = await pedir('bajar el correo original', c.raw.download_url, { signal: AbortSignal.timeout(30_000) })
   if (!crudo.ok) throw new Error(`No se pudo bajar el correo original (${crudo.status})`)
   const m = await simpleParser(Buffer.from(await crudo.arrayBuffer()), { skipImageLinks: true })
 
@@ -84,7 +99,7 @@ async function reenviar(emailId: string) {
     ...(de ? { reply_to: de } : {}),
     html, text: `${cabecera}.\n\n${m.text ?? ''}`,
     ...(adjuntos.length ? { attachments: adjuntos } : {}),
-  })
+  }, `reenvio-${emailId}`) // con reintentos de por medio, Resend no lo manda dos veces
   logger.info({ evento: 'CORREO_ENTRANTE_REENVIADO', emailId, adjuntos: adjuntos.length })
 }
 
