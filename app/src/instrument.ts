@@ -29,6 +29,17 @@ if (dsn) {
     environment: process.env.NODE_ENV || 'development',
     release: process.env.RAILWAY_GIT_COMMIT_SHA?.slice(0, 12),
     tracesSampleRate: 0,
+    // Sentry 11 captura solo todo error que pasa por Express. Uno de datos mal escritos (ZodError, sin código) lo
+    // contaba como 500, aunque errorHandler.ts y apiV1.ts ya le responden 400 con qué corregir (WALI-1P, V, T, Y).
+    // Aquí solo pasan las fallas reales: sin código o con código de 500 en adelante.
+    integrations: [Sentry.expressIntegration({
+      shouldHandleError(error) {
+        if ((error as { name?: string }).name === 'ZodError') return false
+        const e = error as { status?: number | string; statusCode?: number | string }
+        const codigo = Number(e.status || e.statusCode || 500)
+        return !(codigo < 500)
+      },
+    })],
     beforeSend(event) {
       if (event.request) {
         delete event.request.data
