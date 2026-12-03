@@ -130,12 +130,20 @@ async function api(metodo, ruta, cuerpo){
 /* ── El CRM ocupa la pantalla tal cual, sin encogerse (11-nov: antes se dibujaba a 1600 px y se encogía entero en
       pantallas más angostas, y se veía con un ancho fijo). Las barras y la lista conservan su ancho y el chat toma el
       resto; cada tamaño tiene su acomodo en crm.html (la ficha se abre encima por debajo de 1361 px, una columna en
-      celular). `escala` queda en 1 para los menús de la campana y de tu cuenta. ── */
+      celular).
+      3-dic: en computador (mouse y más de 1000 px) se ve al 80 %, como con el zoom del navegador en 80 %, porque al
+      100 % se veía muy grande. No vuelve el ancho fijo: el CRM se dibuja con el ancho de la pantalla dividido por la
+      escala y se encoge a la escala, así sigue llenando la pantalla y acomodándose a cada tamaño. Por dentro el CRM no
+      sabe que va escalado (sus menús y medidas no cambian). Tablet y celular quedan al 100 %. ── */
 const caja = $('caja'), marco = $('marco');
+const COMPUTADOR = matchMedia('(min-width:1001px) and (hover:hover) and (pointer:fine)');
 let escala = 1;
 function medir(){
-  marco.style.width = caja.clientWidth + 'px'; marco.style.height = caja.clientHeight + 'px'; marco.style.transform = '';
+  escala = COMPUTADOR.matches ? 0.8 : 1;
+  marco.style.width = caja.clientWidth / escala + 'px'; marco.style.height = caja.clientHeight / escala + 'px';
+  marco.style.transform = escala === 1 ? '' : `scale(${escala})`;
 }
+if (COMPUTADOR.addEventListener) COMPUTADOR.addEventListener('change', medir); else if (COMPUTADOR.addListener) COMPUTADOR.addListener(medir);
 medir(); new ResizeObserver(medir).observe(caja);
 
 /* ── Menús. No hay barra arriba: la campana y tu cuenta son botones de la barra lateral del CRM
@@ -151,9 +159,11 @@ function abrir(cual, panel, r, haciaAbajo){
   // y no se ven más grandes que todo lo demás. El ancho que ocupa en pantalla es el suyo por la escala.
   panel.style.transformOrigin = haciaAbajo ? 'top left' : 'bottom left';
   panel.style.transform = escala === 1 ? '' : `scale(${escala})`;
-  panel.style.left = Math.max(8, Math.min(r.left * escala, innerWidth - panel.offsetWidth * escala - 8)) + 'px';
-  if (haciaAbajo) { panel.style.bottom = ''; panel.style.top = (r.bottom * escala + 6) + 'px'; }
-  else { panel.style.top = ''; panel.style.bottom = (innerHeight - r.top * escala + 8) + 'px'; }
+  // La posición del botón llega en medidas del CRM: va por la escala y desde donde empieza el CRM (debajo del aviso del plan).
+  const o = caja.getBoundingClientRect();
+  panel.style.left = Math.max(8, Math.min(o.left + r.left * escala, innerWidth - panel.offsetWidth * escala - 8)) + 'px';
+  if (haciaAbajo) { panel.style.bottom = ''; panel.style.top = (o.top + r.bottom * escala + 6) + 'px'; }
+  else { panel.style.top = ''; panel.style.bottom = (innerHeight - o.top - r.top * escala + 8) + 'px'; }
   return true;
 }
 for (const p of ['m-campana', 'm-yo']) $(p).addEventListener('click', e => e.stopPropagation());
