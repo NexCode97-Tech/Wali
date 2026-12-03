@@ -168,7 +168,7 @@ document.addEventListener('click', e => {
     if (necesitaRep && !tel) {
       abrirDialogo(`<h3>Autorización del representante legal</h3><p>${esc(c.n)} es menor de edad. Para grabar sus llamadas, la autorización la tiene que dar su papá, su mamá o su representante legal.</p>
         <div class="fld">WhatsApp del representante legal${campoTel('aut-tel', '', {placeholder: '310 555 0199'})}</div>
-        <p class="muted">Le llega por WhatsApp la plantilla «${TPL_REP}» para que responda; donde diga {{menor}} va el nombre del menor. El número queda guardado en «Datos del cliente».</p>
+        <p class="muted">Le llega por WhatsApp la plantilla «${TPL_REP}» para que responda; donde diga {{menor}} va el nombre del menor. El número queda guardado para la próxima vez.</p>
         <div class="ft2"><button type="button" class="btn" data-cerrar-dlg="1">Cancelar</button><button type="button" class="btn pri" data-aut-enviar="1">${I('send')}Enviar</button></div>`);
       return;
     }

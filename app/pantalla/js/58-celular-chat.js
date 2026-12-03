@@ -1,6 +1,6 @@
-/* ── Celular: encabezado del chat (3B), ficha del cliente y panel del contacto a pantalla completa (maqueta aprobada «CRM · menú en celular», 29-sep, tableros 3, 3.1 y 3.2). ── */
+/* ── Celular: encabezado del chat (3B) y panel del contacto a pantalla completa (maqueta aprobada «CRM · menú en celular», 29-sep, tableros 3, 3.1 y 3.2). ── */
 // Todo esto vale solo por debajo de 760 px (CELULAR en puenteCrm.ts: ahí el marco no se escala). En escritorio el
-// encabezado, la ficha y el panel quedan como estaban: las envolturas de chat(), panel() y pintarFicha() solo actúan
+// encabezado y el panel quedan como estaban: las envolturas de chat() y panel() solo actúan
 // en celular, y las reglas de estilo nuevas van dentro de la misma consulta de ancho. Va dentro de una función para
 // no dejar nombres sueltos en el ámbito que comparten todos los archivos del CRM.
 (() => {
@@ -22,13 +22,10 @@
     globo: '<path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.4A8.5 8.5 0 1 1 21 12Z"/>',
     mas: '<path d="M12 5v14M5 12h14"/>',
   };
-  // Fechas cortas de la maqueta: «2 sep» (con el año si no es este) y «12 ago 2026».
-  const MES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-  const fechaCorta = (t, conAnio) => { const p = hcPartes(t); return `${p.d} ${MES[p.m]}${conAnio || p.y !== hcPartes(Date.now()).y ? ' ' + p.y : ''}`; };
 
   document.head.insertAdjacentHTML('beforeend', `<style>
 .cch-zona{display:contents}
-.cch-tk,.cch-esp{display:none}
+.cch-tk{display:none}
 .cch-sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 @media (max-width:759.98px){
   /* 3 · Encabezado en una sola fila: ‹, foto, nombre con el número del ticket, la línea y el teléfono; ✓ y ⋯ de 32 px. */
@@ -51,34 +48,9 @@
   #app .chat-h .acts .btn{width:32px;height:32px;padding:0;border-radius:9px;justify-content:center}
   #app .chat-h #cerrar{font-size:0;gap:0}
   #app .chat-h #cerrar svg.cv{display:none}
-  /* Pestañas con la espera a la derecha, como en la tarjeta de la lista. */
-  #app .subtabs{gap:20px;padding:0 16px;align-items:center;line-height:normal}
-  #app .subtabs button{flex:none;padding:10px 0;font-size:13.5px;color:#6b7280;border-bottom:0;margin-bottom:0;white-space:nowrap}
-  #app .subtabs button[aria-pressed="true"]{color:#0b0b10;border-bottom:2px solid #0b0b10;margin-bottom:-1px;font-weight:500}
-  #app .subtabs .cch-esp{display:inline-flex;margin-left:auto;flex:none;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:999px;background:#fee2e2;color:#b91c1c;font-size:12px;font-weight:500;white-space:nowrap}
-  #app .subtabs .cch-esp.ok{background:#e8f8ee;color:#15803d}
-  #app .subtabs .cch-esp svg{width:13px;height:13px}
-  /* Si en un celular angosto no caben (360 px), se acercan; y si ni así, la fila se desliza de lado. */
-  #app .subtabs.cch-justo{gap:12px}
-  #app .subtabs.cch-justo2{gap:12px;padding:0 12px}
-  #app .subtabs.cch-justo3{gap:12px;padding:0 12px;overflow-x:auto;scrollbar-width:none}
-  #app .subtabs.cch-justo3::-webkit-scrollbar{display:none}
-  /* 3.1 · Ficha del cliente: tarjetas en una columna con filas de etiqueta y dato; se desliza con el dedo. */
-  #app .ficha{flex:1 1 auto;min-height:0;flex-direction:column;gap:12px;padding:14px 16px 16px;background:#f8fafc;line-height:normal;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-  /* Solo con la pestaña de la ficha: #app pesa más que «.app:not(.verficha) .ficha», y en Mensajes le quitaba el alto al chat. */
-  #app.verficha .ficha{display:flex}
-  #app .ficha .fcard{flex:none;display:flex;flex-direction:column;gap:10px;padding:14px 16px;border:1px solid #e5e9f0;border-radius:12px;background:#fff}
-  #app .ficha .fcard h4{margin:0;font-size:13px;font-weight:600;gap:6px;color:#1f2937}
-  #app .ficha .fcard h4 svg{width:15px;height:15px;color:#6b7280}
-  #app .ficha .kv,#app .panel .kv{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px 10px;margin:0;font-size:13px}
-  #app .ficha .kv dt,#app .panel .kv dt{color:#6b7280;font-weight:400}
-  #app .ficha .kv dd,#app .panel .kv dd{margin:0;color:#1f2937;font-weight:400;min-width:0;overflow-wrap:anywhere;text-align:left}
-  #app .ficha .fcard p.muted{margin:0;font-size:12.5px;color:#6b7280;line-height:1.45}
-  #app .ficha .hist{display:flex;flex-direction:column;gap:8px;margin-top:0!important;font-size:13px}
-  #app .ficha .hist > div,#app .ficha .hist > .cch-hl{display:flex;justify-content:space-between;gap:10px;color:#374151;font-size:13px;font-weight:400;text-align:left;width:100%}
-  #app .ficha .hist > * > span:first-child{min-width:0;overflow-wrap:anywhere}
-  #app .ficha .hist > * > span:last-child{flex:none;color:#6b7280;white-space:nowrap}
-  #app .ficha .hist > .cch-hl:hover > span:first-child{color:#0b0b10}
+  #app .panel .kv{display:grid;grid-template-columns:104px minmax(0,1fr);gap:8px 10px;margin:0;font-size:13px}
+  #app .panel .kv dt{color:#6b7280;font-weight:400}
+  #app .panel .kv dd{margin:0;color:#1f2937;font-weight:400;min-width:0;overflow-wrap:anywhere;text-align:left}
   /* 3.2 · Panel del contacto a pantalla completa: ocupa el lugar del chat mientras está abierto. */
   #app.cch-ct:not(.pg):not(.sinchat) > .chat{display:none}
   #app.cch-ct:not(.pg):not(.sinchat) > .panel{display:block;position:static;width:auto;min-width:0;min-height:0;border-left:0;box-shadow:none;background:#fff;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;line-height:normal}
@@ -186,30 +158,14 @@
   av.before(zona); zona.append(av, quien);
   const tk = document.createElement('span'); tk.className = 'cch-tk';
   document.getElementById('c-name').after(tk);
-  const esp = document.createElement('span'); esp.className = 'cch-esp';
-  const pestanas = document.querySelector('.subtabs'); pestanas.append(esp);
   document.getElementById('cerrar').setAttribute('aria-label', 'Finalizar');
   // El ‹ solo se ve en celular: se anuncia como en la maqueta (tableros 3 y 3.1).
   document.getElementById('back').setAttribute('aria-label', 'Volver a la lista');
 
-  // Si la fila de las pestañas no cabe con las medidas de la maqueta (celular de 360 px), se va apretando por pasos.
-  // Cabe si la espera termina antes del margen derecho: el desborde se come primero ese margen y scrollWidth no lo ve.
-  function ajustarPestanas(){
-    const N = ['cch-justo', 'cch-justo2', 'cch-justo3'];
-    pestanas.classList.remove(...N);
-    if (!esCel() || !pestanas.clientWidth) return;
-    const cabe = () => { const r = pestanas.getBoundingClientRect(), pd = parseFloat(getComputedStyle(pestanas).paddingRight) || 0;
-      return esp.getBoundingClientRect().right <= r.right - pd + 0.5 && pestanas.scrollWidth <= pestanas.clientWidth; };
-    for (const n of N) { if (cabe()) return; pestanas.classList.remove(...N); pestanas.classList.add(n); }
-  }
-  if (window.ResizeObserver) new ResizeObserver(() => ajustarPestanas()).observe(pestanas);
 
   function pintarCabecera(c){
     tk.textContent = c ? '#' + c.id : '';
     if (!c) return;
-    // La espera pasa a la fila de las pestañas: reloj y tiempo en rojo, o «Al día» en verde.
-    esp.className = 'cch-esp' + (c.espera ? '' : ' ok');
-    esp.innerHTML = svg(ICO.reloj) + (c.espera ? `<span class="cch-sr">Espera </span>${esc(c.espera)}` : 'Al día');
     if (esCel()) {
       // Segunda fila sin el número del ticket (que ya va junto al nombre): el canal o la línea y el teléfono.
       // Si no cabe, se recorta el nombre de la línea y el teléfono queda completo. Si en vez de teléfono hay un correo
@@ -223,7 +179,6 @@
     } else {
       zona.removeAttribute('role'); zona.removeAttribute('tabindex'); zona.removeAttribute('aria-label');
     }
-    ajustarPestanas();
   }
 
   /* ── Panel del contacto a pantalla completa (3.2) ── */
@@ -305,12 +260,12 @@
     // tarjeta del contacto (Agregar o Ver, Editar, Silenciar, Llamar, sus datos y la autorización de datos) al final, para
     // que la primera pantalla sea la de la maqueta.
     let ancla = pnl.querySelector('.cch-ct-h');
-    for (const id of ['acc', 'rec', 'campos', 'compra', 'pauta', 'guia', 'prev']) { const s = sec(id); if (s) { ancla.after(s); ancla = s; } }
+    for (const id of ['acc', 'rec', 'compra', 'pauta', 'guia', 'prev']) { const s = sec(id); if (s) { ancla.after(s); ancla = s; } }
     const tarjeta = pnl.querySelector('.contact'); if (tarjeta) ancla.after(tarjeta);
     // Filas de «Conversación»: Equipo, Asesor, Etapa, Etiquetas y Prioridad.
     const cuerpo = sec('acc') && sec('acc').querySelector('.body');
     if (cuerpo) for (const id of ['dd-eq', 'dd-asig', 'dd-etq', 'dd-tag', 'dd-pri']) { const d = pnl.querySelector('#' + id), f = d && d.closest('.pc-pr'); if (f) cuerpo.append(f); }
-    for (const [id, d] of [['acc', ICO.ajustes], ['rec', ICO.campana], ['campos', ICO.persona], ['compra', ICO.carrito], ['guia', ICO.brujula], ['prev', ICO.historial]]) {
+    for (const [id, d] of [['acc', ICO.ajustes], ['rec', ICO.campana], ['compra', ICO.carrito], ['guia', ICO.brujula], ['prev', ICO.historial]]) {
       const s0 = sec(id) && sec(id).querySelector(':scope > button > svg:first-child'); if (s0) s0.outerHTML = svg(d);
     }
     // Resúmenes de las plegadas: el producto comprado y lo que busca.
@@ -338,45 +293,6 @@
     if (foco) { const el = pnl.querySelector(foco); if (el && el !== document.activeElement) el.focus({preventScroll: true}); }
   };
 
-  /* ── Ficha del cliente (3.1) ── */
-  function formaFicha(){
-    const c = CONV.find(x => x.id === st.sel), f = document.getElementById('ficha'); if (!c || !f) return;
-    const ICONOS = {'Datos': ICO.persona, 'Lo que busca': ICO.brujula, 'En la plataforma': ICO.persona, 'Compras': ICO.carrito, 'Conversaciones anteriores': ICO.globo};
-    for (const card of f.querySelectorAll('.fcard')) {
-      const h = card.querySelector('h4'); if (!h) continue;
-      const t = h.textContent.trim(), s0 = h.querySelector('svg');
-      if (ICONOS[t] && s0) s0.outerHTML = svg(ICONOS[t]);
-      if (t === 'En la plataforma') {
-        // Las fechas de los productos como en la maqueta: «12 ago 2026».
-        const est = crmFichaExterna(c.contactoId), productos = (est && est.datos && est.datos.productos) || [];
-        card.querySelectorAll('.hist > div').forEach((fila, i) => { const x = productos[i], sp = fila.lastElementChild; if (x && x.fecha && sp) sp.textContent = fechaCorta(x.fecha, true); });
-      }
-      if (t === 'Compras') {
-        // La próxima cuota con su fecha, como en la maqueta («15 oct 2026»); sin fecha (pagado completo) queda el texto.
-        const est = crmFichaExterna(c.contactoId), cp = (est && est.datos && est.datos.compras) || c.ficha.compras;
-        const dt = [...card.querySelectorAll('.kv dt')].find(x => x.textContent === 'Próxima');
-        if (cp && cp.proxFecha && dt && dt.nextElementSibling) dt.nextElementSibling.textContent = fechaCorta(cp.proxFecha, true);
-      }
-      if (t === 'Conversaciones anteriores') {
-        // Una fila por conversación: «#812 · Ventas · finalizada» y la fecha a la derecha. Las del CRM se siguen abriendo al tocarlas.
-        const l = card.querySelector('.pc-hist'); if (!l) continue;
-        const filas = [...l.children].map(el => {
-          if (el.dataset.prevConv) {
-            const o = CONV.find(x => x.id === +el.dataset.prevConv); if (!o) return '';
-            const t2 = (o._t && (o._t.finalizada || o._t.ultimo)) || Date.now();
-            return `<button type="button" class="cch-hl" data-prev-conv="${o.id}" title="Ver la conversación"><span>#${o.id} · ${esc(equipoConv(o))} · finalizada</span><span>${esc(fechaCorta(t2))}</span></button>`;
-          }
-          const sp = el.querySelector(':scope > span'), sm = sp && sp.querySelector('small');
-          const a = sp ? [...sp.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join('') : el.textContent;
-          // La fecha corta como en la maqueta: «27 sep» y no «27-sep» (así la guarda el API en el origen anterior).
-          return `<div><span>${esc(a)}</span><span>${esc(sm ? sm.textContent.replace(/^(\d{1,2})-([a-zñ]{3})\b/i, '$1 $2') : '')}</span></div>`;
-        });
-        l.outerHTML = `<div class="hist">${filas.join('')}</div>`;
-      }
-    }
-  }
-  const fichaAntes = pintarFicha;
-  pintarFicha = function(){ fichaAntes(); if (esCel()) formaFicha(); };
 
   /* ── Al finalizar la conversación abierta, o si otra persona la toma, se vuelve a la lista (30-sep) ── */
   // En celular, si la conversación que estaba en pantalla sale de la vista (se finalizó, se la asignaron a otra persona o
@@ -431,6 +347,6 @@
   });
 
   // Al pasar de celular a escritorio (o al revés) se repinta con la forma que toca.
-  const alCambiar = () => { if (!esCel()) cerrarContacto(false); if (!st.pagina && CONV.length) chat(); else ajustarPestanas(); };
+  const alCambiar = () => { if (!esCel()) cerrarContacto(false); if (!st.pagina && CONV.length) chat(); };
   if (CEL.addEventListener) CEL.addEventListener('change', alCambiar); else if (CEL.addListener) CEL.addListener(alCambiar);
 })();

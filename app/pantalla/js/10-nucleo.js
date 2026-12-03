@@ -766,7 +766,6 @@ function panel(c){
     ${c.pauta ? sec('pauta','megaphone','Anuncio de origen', `<dl class="kv">${[['Plataforma', c.pauta.plataforma], ['Campaña', c.pauta.campana], ['Conjunto', c.pauta.conjunto], ['Anuncio', c.pauta.anuncio], ['Palabra clave', c.pauta.termino], ['Formato', c.pauta.formato], ['Cómo se supo', c.pauta.como]].filter(([, v]) => v).map(([t, v]) => `<dt>${t}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`, esc(pautaNombre), true) : ''}
     ${!(f.interes || f.nota) ? '' : sec('guia','compass','Lo que busca', `<dl class="kv"><dt>Interés</dt><dd>${esc(f.interes || 'Sin dato')}</dd></dl>${f.nota ? `<p class="pc-nota">${esc(f.nota)}</p>` : ''}`, 'Formulario web', true)}
     ${sec('compra','cart','Compras', compra, cp ? '1' : buscando || (est && est.error) ? '' : 'Ninguna', true)}
-    ${sec('campos','user','Datos del cliente', `<div class="frm">${CAMPOS.map(fd => fd.ops ? `<div class="fld">${esc(fd.n)}${ddSel('data-cop', opsDe(fd).map(([v, l]) => [fd.k + '::' + v, l]), fd.k + '::' + (c.campos[fd.k] || ''), fd.ph || 'Elige una opción')}</div>` : `<label>${esc(fd.n)}<input data-campo="${esc(fd.k)}" value="${esc(c.campos[fd.k] || '')}" placeholder="${fd.trengo ? 'Viene de Trengo' : 'Sin dato'}"></label>`).join('')}<div style="display:flex;justify-content:flex-end"><button type="button" class="btn" data-guardar-campos="1">${I('check')}Guardar</button></div></div>`, '', true)}
     ${sec('rec','bell','Recordatorios de seguimiento', recHtml(c), recs ? recs + ' pendiente' + (recs > 1 ? 's' : '') : '', true)}`;
 }
 
@@ -992,7 +991,6 @@ document.getElementById('page').addEventListener('click', e => {
     return;
   }
   const r = e.target.closest('[data-open]'); if (r) { st.sel = +r.dataset.open; st.vista = 'todas'; st.pagina = ''; st.carpeta = st.equipo = st.etq = st.linea = st.q = ''; st.menciones = false; st.est = 'abiertas'; document.getElementById('q').value = ''; render(); return; } });
-document.querySelector('.subtabs').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; document.querySelectorAll('.subtabs button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); document.getElementById('app').classList.toggle('verficha', b.textContent === 'Ficha del cliente'); if (b.textContent === 'Ficha del cliente') pintarFicha(); return; document.querySelectorAll('.subtabs button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); toast(b.textContent === 'Mensajes' ? 'Mensajes' : 'Ficha completa del cliente'); });
 document.getElementById('back').addEventListener('click', () => document.getElementById('app').classList.remove('open'));
 
 function toast(t){ const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1900); }
@@ -1328,28 +1326,6 @@ document.getElementById('nm-send').addEventListener('click', async ev => {
 });
 
 /* ── Arreglos de la auditoría de botones (25-sep) ── */
-function pintarFicha(){
-  const c = CONV.find(x => x.id === st.sel); if (!c) return; const f = c.ficha;
-  const est = crmFichaExterna(c.contactoId), d = est && est.datos;
-  const kv = (k, v) => v ? `<dt>${k}</dt><dd>${esc(v)}</dd>` : '';
-  const compras = (d && d.compras) || f.compras;
-  const comprasHtml = compras ? `<dl class="kv">${kv('Producto', compras.p)}${kv('Medio', compras.medio)}${compras.total ? kv('Cuotas', `${compras.pagadas} de ${compras.total}`) : ''}${kv('Estado', compras.estado)}${kv('Próxima', compras.prox)}</dl>` : `<p class="muted" style="margin:0">${!est || est.error ? 'No se pudieron consultar sus compras.' : !est.datos ? 'Buscando sus compras…' : 'Todavía no ha comprado.'}</p>`;
-  const productos = d && d.productos && d.productos.length ? `<div class="hist" style="margin-top:8px">${d.productos.map(x => `<div><span>${esc(x.p)}${x.historico ? ' · anterior' : ''}</span><span>${esc(hcDia(x.fecha))}</span></div>`).join('')}</div>` : '';
-  const plataforma = !est || est.cargando ? '<p class="muted" style="margin:0">Buscando en la plataforma…</p>'
-    : est.error ? `<p class="muted" style="margin:0">${esc(est.error)}</p>`
-    : d.externoId ? `<dl class="kv">${kv('Cliente', d.nombre)}${kv('Miembro', d.asesor)}${kv('Lo encontró por', {telefono:'su teléfono', correo:'su correo', representante:'el representante legal'}[d.via] || '')}</dl>${productos}`
-    : '<p class="muted" style="margin:0">No aparece como cliente en la plataforma.</p>';
-  const recup = d && d.recuperacion && d.recuperacion.length ? `<div class="fcard"><h4>${I('cart')}Recuperación de ventas</h4><div class="hist">${d.recuperacion.map(x => `<div><span>${esc(x.tipo)} · ${esc(x.producto)}</span><span>${esc(x.estado)}</span></div>`).join('')}</div></div>` : '';
-  document.getElementById('ficha').innerHTML = `
-    <div class="fcard"><h4>${I('user')}Datos</h4><dl class="kv">${kv('Ciudad', f.ciudad)}${kv(CANALES[c.canal] ? (c.canal === 'wa' ? 'WhatsApp' : CANALES[c.canal].n) : 'Contacto', c.tel)}${kv('Correo', f.correo)}${kv('Llegó por', f.origen)}</dl></div>
-    <div class="fcard"><h4>${I('compass')}Lo que busca</h4><dl class="kv"><dt>Interés</dt><dd>${esc(f.interes || 'Sin dato')}</dd></dl>${f.nota ? `<p class="muted" style="margin:0">${esc(f.nota)}</p>` : ''}</div>
-    ${c.pauta ? `<div class="fcard"><h4>${I('ad')}Anuncio de origen</h4><dl class="kv"><dt>Plataforma</dt><dd>${esc(c.pauta.plataforma)}</dd><dt>Campaña</dt><dd>${esc(c.pauta.campana)}</dd><dt>Anuncio</dt><dd>${esc(c.pauta.anuncio)}</dd></dl></div>` : ''}
-    <div class="fcard"><h4>${I('user')}En la plataforma</h4>${plataforma}</div>
-    <div class="fcard"><h4>${I('cart')}Compras</h4>${comprasHtml}</div>${recup}
-    <div class="fcard"><h4>${I('chat')}Conversaciones anteriores</h4>${(h => h.length ? `<div class="pc-hist">${h.join('')}</div>` : '<p class="muted" style="margin:0">Es su primera conversación.</p>')(historial(c))}</div>`;
-}
-const chatOrig = chat;
-chat = function(){ chatOrig(); if (document.getElementById('app').classList.contains('verficha')) pintarFicha(); };
 // El enlace de pago de un mensaje se copia al tocar su tarjeta.
 document.getElementById('msgs').addEventListener('click', e => { const lc = e.target.closest('.linkcard[data-url]'); if (lc) copiar(lc.dataset.url, 'Enlace copiado'); });
 // Copiar al portapapeles de verdad.
@@ -1424,8 +1400,6 @@ document.getElementById('panel').addEventListener('click', e => {
   const cr = e.target.closest('[data-tag-crear]'); if (cr) { const n = cr.dataset.tagCrear; const PAL = ['#0891b2','#db2777','#ca8a04','#059669','#7c3aed','#dc2626','#2563eb','#ea580c','#475569']; ETIQS.push([n, PAL[ETIQS.length % PAL.length], eqDeConv(c)]); ETIQ_COL[n] = ETIQS[ETIQS.length - 1][1]; c.tags.push(n); render(); toast(`Etiqueta creada: ${n}`); return; }
   const ad = e.target.closest('[data-tag-add]'); if (ad) { c.tags.push(ad.dataset.tagAdd); render(); toast(`Etiqueta: ${ad.dataset.tagAdd}`); return; }
   const dl = e.target.closest('[data-tag-del]'); if (dl) { c.tags = c.tags.filter(t => t !== dl.dataset.tagDel); render(); toast(`Quitada: ${dl.dataset.tagDel}`); return; }
-  const cop = e.target.closest('[data-cop]'); if (cop) { const [k, v] = cop.dataset.cop.split('::'); c.campos[k] = v; render(); toast(`${CAMPOS.find(f => f.k === k).n}: ${opsDe(CAMPOS.find(f => f.k === k)).find(([x]) => x === v)?.[1] ?? v}`); return; }
-  if (e.target.closest('[data-guardar-campos]')) { document.querySelectorAll('#panel [data-campo]').forEach(i => { c.campos[i.dataset.campo] = i.value.trim(); }); toast('Datos del cliente guardados'); return; }
 }, true);
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-prev-conv]'); if (!b) return;

@@ -50,7 +50,6 @@
 #app .it.unread .tj-l1 time{color:var(--nx-violeta)}
 
 /* ── Chat ── */
-#app .subtabs button[aria-pressed="true"]{color:var(--ink);border-bottom-color:var(--nx-negro)}
 #app .m.out{background:var(--nx-negro);color:#f4f4f6}
 #app .m.out .ft .leido{color:var(--nx-amarillo)}
 #app .btn.pri{background:var(--nx-amarillo);border-color:var(--nx-amarillo);color:var(--nx-negro);font-weight:600}

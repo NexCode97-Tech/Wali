@@ -328,7 +328,7 @@
 .ch-b.enc .enc-bt svg{width:16px;height:16px}
 .enc-fila{animation:enc-entra .5s cubic-bezier(.32,.72,0,1) both}
 @keyframes enc-entra{from{opacity:0;transform:translateY(8px) scale(.98)}}
-#sla,#app .subtabs .cch-esp{display:none!important}
+#sla{display:none!important}
 #msgs .ch-av,#ec-msgs .ch-av{display:none!important}
 .rr-m .ch-b{position:relative}
 .rr-chev{position:absolute;top:5px;right:5px;width:28px;height:22px;padding:0;border:0;border-radius:0 11px 0 12px;display:grid;place-items:center;color:#6b7280;cursor:pointer;background:linear-gradient(to left,#fff 62%,rgba(255,255,255,0));opacity:0;transform:translateY(-2px);transition:opacity .16s cubic-bezier(.23,1,.32,1),transform .2s cubic-bezier(.23,1,.32,1)}

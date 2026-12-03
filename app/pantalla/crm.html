@@ -376,12 +376,6 @@ svg.ix{color:#dc2626!important;stroke-width:2.6}
 .fprev .opsb button{background:#fff;border-radius:8px;padding:7px;font-size:12.5px;color:#0a7cff;box-shadow:0 1px 1px rgba(0,0,0,.06)}
 .fprev .resp{display:flex;gap:6px}
 .fprev .resp input{flex:1;border:1px solid var(--line);border-radius:999px;padding:7px 12px;font:inherit;font-size:12.5px}
-.ficha{padding:18px 20px;overflow-y:auto;display:grid;gap:14px;align-content:start;background:var(--bg2)}
-.ficha .fcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:8px}
-.ficha .fcard h4{margin:0;font-size:13px;font-weight:600;display:flex;align-items:center;gap:6px}
-.ficha .fcard h4 svg{width:15px;height:15px;color:var(--ink3)}
-.app.verficha .msgs,.app.verficha .comp{display:none}
-.app:not(.verficha) .ficha{display:none}
 .m .audio .pl{cursor:pointer}
 .m .audio .wave{position:relative;overflow:hidden}
 .m .audio .wave i{position:absolute;inset:0 auto 0 0;width:0;background:rgba(31,147,255,.25);transition:width .25s linear}
@@ -522,9 +516,6 @@ svg.ix{color:#dc2626!important;stroke-width:2.6}
 .sla{flex:none;height:22px;padding:0 8px;border-radius:999px;font-size:12px;font-weight:500;display:inline-flex;align-items:center;gap:4px;background:#fee2e2;color:#b91c1c;white-space:nowrap}
 .sla.ok{background:#e8f8ee;color:#15803d}
 .sla svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.subtabs{display:flex;gap:18px;padding:0 20px;border-bottom:1px solid var(--line)}
-.subtabs button{padding:10px 0;font-size:13.5px;color:var(--ink3);border-bottom:2px solid transparent;margin-bottom:-1px}
-.subtabs button[aria-pressed="true"]{color:var(--blue-ink);border-bottom-color:var(--blue);font-weight:500}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:13px;font-weight:500;color:var(--ink2);white-space:nowrap}
 .btn:hover{background:var(--hover);color:var(--ink)}
 .btn.ic{width:34px;padding:0}
@@ -1313,11 +1304,9 @@ h4 .marca.mini{margin-right:2px}
         <div class="dd"><button type="button" class="btn ic" id="b-mas" aria-label="Más opciones" aria-haspopup="menu" data-tip="Más opciones"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button><div class="menu" id="m-mas" hidden></div></div>
       </div>
     </header>
-    <div class="subtabs"><button type="button" aria-pressed="true">Mensajes</button><button type="button" aria-pressed="false">Ficha del cliente</button></div>
     <div id="avisos"></div>
     <div class="callbar" id="callbar" hidden></div>
     <div class="msgs" id="msgs"></div>
-    <div class="ficha" id="ficha"></div>
     <div class="comp" id="comp">
       <div class="mode" role="group" aria-label="Tipo de mensaje"><button type="button" id="m-r" aria-pressed="true" data-tip="Responder"><svg class="i"><use href="#i-chat"/></svg>Responder</button><button type="button" class="nt" id="m-n" aria-pressed="false" data-tip="Nota privada"><svg class="i"><use href="#i-note"/></svg>Nota privada</button></div>
       <div class="box" id="box">

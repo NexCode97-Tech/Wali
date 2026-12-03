@@ -820,7 +820,7 @@ const crmDatos = (() => {
     if (!e || (!e.pidiendo && Date.now() - e.en > 60e3)) {
       e = {...(e || {cargando: true}), pidiendo: true, en: Date.now()}; fichas.set(id, e);
       crmApi('GET', `/crm/contactos/${id}/ficha-externa`).then(d => fichas.set(id, {en: Date.now(), datos: d || {}}), err => fichas.set(id, {en: Date.now(), error: err.message}))
-        .finally(() => { const c = CONV.find(x => x.id === st.sel); if (c && c.contactoId === id) { repintarPronto(); if (document.getElementById('app').classList.contains('verficha')) pintarFicha(); } });
+        .finally(() => { const c = CONV.find(x => x.id === st.sel); if (c && c.contactoId === id) { repintarPronto(); } });
     }
     return e;
   }
