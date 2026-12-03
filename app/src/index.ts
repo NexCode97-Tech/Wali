@@ -58,7 +58,17 @@ app.use((req: Request, _res: Response, next: NextFunction) => {
 // Tiempo máximo por petición. Los agentes IA encadenan consultas y una llamada al modelo: ellos tienen 3 minutos.
 app.use((req: Request, res: Response, next: NextFunction) => {
   const limite = /^\/api\/crm\/(ia|agentes|kb|conversaciones\/\d+\/exportar)/.test(req.path) ? 180_000 : 30_000
-  res.setTimeout(limite, () => { if (!res.headersSent) res.status(503).json({ success: false, error: 'Tiempo de espera agotado.' }) })
+  res.setTimeout(limite, () => {
+    if (res.headersSent) return
+    res.status(503).json({ success: false, error: 'Tiempo de espera agotado.' })
+    // El controlador sigue trabajando y al terminar responde otra vez: eso lanzaba «Cannot set headers after they are
+    // sent» y llegaba a Sentry como si el error fuera suyo (WALI-1E, 4 y 1F, 28-nov). La respuesta ya salió, así que
+    // las tardías no hacen nada; la lentitud, que es el problema real, se avisa una vez con la ruta.
+    const nada = function (this: Response) { return this } as never
+    Object.assign(res, { status: nada, json: nada, send: nada, sendStatus: nada, end: nada })
+    const ruta = redactarUrl(req.originalUrl).split('?')[0].replace(/\/\d+(?=\/|$)/g, '/:id')
+    logger.error({ metodo: req.method, ruta }, `[tiempo] ${req.method} ${ruta} pasó de ${limite / 1000} s`)
+  })
   next()
 })
 
