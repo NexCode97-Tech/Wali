@@ -48,6 +48,12 @@ Sentry.init({
     /Non-Error promise rejection captured/,
     /AbortError/,
     /The (user|operation) aborted/,
+    // Código que el navegador o una extensión mete en la página (no es de Wali): Firefox y Chrome de iPhone, y las
+    // billeteras de criptomonedas (WALI-1M y 1K, 2-dic, en entrar).
+    /__firefox__/,
+    /__gCrWeb/,
+    /webkit\.messageHandlers/,
+    /window\.ethereum/,
   ],
   denyUrls: [/extensions\//i, /^chrome(-extension)?:\/\//i, /^moz-extension:\/\//i, /^safari(-web)?-extension:\/\//i],
   beforeSend(ev) {
