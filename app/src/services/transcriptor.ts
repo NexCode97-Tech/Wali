@@ -9,6 +9,7 @@
 const RESPALDO = ['gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3-flash-preview']
 const SALTA = [404, 429, 500, 503]
 const SEIS_HORAS = 6 * 60 * 60 * 1000
+const PLAZO = 130_000
 let modeloBueno: string | null = null
 let lista: { modelos: string[]; hasta: number } | null = null
 const BASE = 'https://generativelanguage.googleapis.com/v1beta/models'
@@ -54,13 +55,25 @@ export async function transcribirAudio(audio: Buffer, mime: string): Promise<str
   const orden = modeloBueno && modelos.includes(modeloBueno) ? [modeloBueno, ...modelos.filter(m => m !== modeloBueno)] : modelos
   const intentos: string[] = []
   let res: Response | null = null
+  // Todos los intentos juntos caben en PLAZO, para que la respuesta salga antes del límite de la ruta (180 s, con la
+  // descarga del audio y la lista de modelos). Un modelo que no responde a tiempo cuenta como saturado: pasa al siguiente.
+  const fin = Date.now() + PLAZO
   for (const m of orden) {
-    res = await fetch(`${BASE}/${m}:generateContent`, {
-      method: 'POST',
-      headers: { 'x-goog-api-key': llave, 'Content-Type': 'application/json' },
-      body: cuerpo,
-      signal: AbortSignal.timeout(90_000),
-    })
+    const queda = fin - Date.now()
+    if (queda < 5_000) { intentos.push('sin tiempo para más modelos'); break }
+    try {
+      res = await fetch(`${BASE}/${m}:generateContent`, {
+        method: 'POST',
+        headers: { 'x-goog-api-key': llave, 'Content-Type': 'application/json' },
+        body: cuerpo,
+        signal: AbortSignal.timeout(Math.min(90_000, queda)),
+      })
+    } catch (e) {
+      if ((e as Error)?.name !== 'TimeoutError') throw e
+      res = null; intentos.push(`${m} sin respuesta`)
+      if (m === modeloBueno) modeloBueno = null
+      continue
+    }
     if (res.ok) { modeloBueno = m; break }
     intentos.push(`${m} ${res.status}`)
     if (!SALTA.includes(res.status)) break

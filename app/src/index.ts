@@ -57,8 +57,9 @@ app.use((req: Request, _res: Response, next: NextFunction) => {
 })
 
 // Tiempo máximo por petición. Los agentes IA encadenan consultas y una llamada al modelo: ellos tienen 3 minutos.
+// Transcribir una nota de voz también: Gemini tarda más de 30 s con un audio largo o saturado (WALI-1T y M, 3 y 4-dic).
 app.use((req: Request, res: Response, next: NextFunction) => {
-  const limite = /^\/api\/crm\/(ia|agentes|kb|conversaciones\/\d+\/exportar)/.test(req.path) ? 180_000 : 30_000
+  const limite = /^\/api\/crm\/(ia|agentes|kb|conversaciones\/\d+\/(exportar|mensajes\/[^/]+\/transcripcion))/.test(req.path) ? 180_000 : 30_000
   res.setTimeout(limite, () => {
     if (res.headersSent) return
     res.status(503).json({ success: false, error: 'Tiempo de espera agotado.' })
