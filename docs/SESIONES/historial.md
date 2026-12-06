@@ -453,3 +453,4 @@
 - El logo «wali» y «Hola, nombre» quedan centrados al mismo eje (medido: 200,5 y 201 px en iPhone) y del mismo ancho.
 - La franja negra de abajo en celular: la intro ahora mide el alto completo de la pantalla (100lvh), usa viewport-fit=cover y la página se pinta amarilla mientras dura, así que el salto de la barra del navegador ya no deja ver negro.
 - Commit 0e2fdc3, sin push. Falta la maqueta del selector de escritorio.
+- Selector de escritorio: título y destinos juntos al centro, columnas simétricas pegadas al astronauta, sin el doble aro amarillo. Maquetas en el lienzo «Maquetas Wali» (MacBook, iPad Pro 11, iPhone 17 Pro), esperando aprobación. Sin push.
