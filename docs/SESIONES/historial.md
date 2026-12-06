@@ -454,3 +454,4 @@
 - La franja negra de abajo en celular: la intro ahora mide el alto completo de la pantalla (100lvh), usa viewport-fit=cover y la página se pinta amarilla mientras dura, así que el salto de la barra del navegador ya no deja ver negro.
 - Commit 0e2fdc3, sin push. Falta la maqueta del selector de escritorio.
 - Selector de escritorio: título y destinos juntos al centro, columnas simétricas pegadas al astronauta, sin el doble aro amarillo. Maquetas en el lienzo «Maquetas Wali» (MacBook, iPad Pro 11, iPhone 17 Pro), esperando aprobación. Sin push.
+- Maquetas rehechas con marcos reales (MacBook con navegador, iPad Pro 11 e iPhone 17 Pro de frente) y avatares tal cual producción. Corregido el «·» del avatar en el selector: nombres sin letras (emoji o teléfono) ahora muestran silueta; el servidor recorta espacios del nombre. Sin push.
