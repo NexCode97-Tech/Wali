@@ -206,6 +206,18 @@ body.eligiendo .der blockquote,body.eligiendo .der .degradado{display:none}
 .el-pie button{color:var(--texto-2);font-weight:600}.el-pie button:hover{color:var(--texto);text-decoration:underline;text-underline-offset:3px}
 .el-sube{animation:el-sube .55s cubic-bezier(.05,.7,.1,1) both}
 @keyframes el-sube{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+/* Escritorio (6-dic): el título y los dos destinos van juntos al centro de la pantalla, cada destino pegado al
+   astronauta y del mismo ancho, y el pie abajo. Antes el título quedaba arriba solo y las columnas desparejas. */
+@media (min-width:861px){
+  .elegir{justify-content:center}
+  .el-cab{padding:0 16px 8px}.el-cab h1{font-size:30px;font-weight:700}
+  .el-lados{flex:0 0 auto;height:min(520px,64vh)}
+  .el-lado,.el-lado.der-l{padding:0 190px 0 48px;align-items:flex-end}
+  .el-lado.der-l{padding:0 48px 0 190px;align-items:flex-start}
+  .el-lado > *,.el-lado.der-l > *{width:100%;max-width:360px}
+  .el-pie{position:absolute;left:0;right:0;bottom:0}
+}
+.el-lado.sel:focus-visible .el-ir{outline:none}
 .elegir.va .el-lado:not(.va){opacity:0}
 .elegir.va .el-lado.va{flex-grow:4}
 /* ── Intro de bienvenida (maqueta B aprobada el 5-nov): después de iniciar sesión. El amarillo se abre, la W del logo se
