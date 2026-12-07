@@ -473,3 +473,4 @@
 - 7-dic · Lienzo «Maquetas Wali»: los tableros Plataforma (MacBook, iPad, iPhone) ahora son navegables con clics. Barra lateral, menú del celular, asistente, ajustes y abrir un chat llevan a su pantalla (13 pantallas por equipo, capturadas del CRM real con el diseño nuevo).
 - 7-dic · Maqueta: asistente rediseñado como app de chat (columna con Guías, Soporte, Historial y guías frecuentes; burbujas grises de Wali y negras del usuario; título en píldora). Wali en vivo publicado también a pantalla completa para abrir en otra ventana.
 - 7-dic · Maqueta en vivo: Abiertas, Pendientes y Finalizadas pasan a «Mi bandeja» en la barra lateral; se quitan Menciones y los botones de estado de la lista; selección sin rayita lateral. Contactos ya carga en la demostración (faltaba la respuesta de la lista).
+- 7-dic · Maqueta en vivo: al tocar Abiertas, Pendientes o Finalizadas el desplegable de Mi bandeja ya no se cierra y abre; las opciones se actualizan en su sitio.
