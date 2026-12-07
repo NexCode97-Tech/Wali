@@ -699,7 +699,7 @@ export async function reaccionarEnWhatsapp(convId: number, msgId: string, emoji:
   if (!m.waId) throw new ErrorEnvio('Ese mensaje todavía no tiene confirmación de WhatsApp')
   const cred = await credDeLinea(m.conversacion.linea)
   await graph(`/${m.conversacion.linea.phoneNumberId}/messages`, { cred, method: 'POST', body: {
-    messaging_product: 'whatsapp', recipient_type: 'individual', ...destinoWa(m.conversacion.contacto),
+    messaging_product: 'whatsapp', recipient_type: 'individual', ...(await destinoWaConv(convId, m.conversacion.contacto)),
     type: 'reaction', reaction: { message_id: m.waId, emoji },
   } })
   const datos = obj(m.datos), reac = { ...obj(datos.reac) }
@@ -726,6 +726,33 @@ export function destinoWa(k: { telefono: string | null; waUid?: string | null })
   if (k.telefono) return { to: k.telefono }
   if (k.waUid) return { recipient: k.waUid }
   throw new ErrorEnvio('El contacto no tiene número de WhatsApp')
+}
+
+/**
+ * El id con que el cliente escribió por última vez en la conversación, sacado del wamid de su último mensaje (7-dic).
+ * Meta abre la ventana de 24 h para esa identidad: si escribió con su @usuario (BSUID, «CO.123…») y se le contesta a
+ * su número, Meta lo toma como otra persona y rechaza con 131047 aunque haya escrito hace un minuto (pasó con Jenny,
+ * conversación 5641). El wamid lleva adentro, en texto, el número o el BSUID de quien escribió.
+ */
+export function idEnWamid(wamid: string | null | undefined): string | null {
+  if (!wamid || !wamid.startsWith('wamid.')) return null
+  try {
+    const b = Buffer.from(wamid.slice(6), 'base64')
+    // Cabecera 0x1C, luego 0x18, el largo y el id en texto.
+    if (b[0] !== 0x1c || b[1] !== 0x18) return null
+    const n = b[2], id = b.subarray(3, 3 + n).toString('utf8')
+    return /^[\w.:-]+$/.test(id) ? id : null
+  } catch { return null }
+}
+
+/** Como destinoWa, pero responde a la misma identidad con la que el cliente escribió por última vez en esa conversación. */
+export async function destinoWaConv(convId: number, k: { telefono: string | null; waUid?: string | null }): Promise<{ to: string } | { recipient: string }> {
+  if (k.waUid) {
+    const ultimo = await prisma.crmMensaje.findFirst({ where: { conversacionId: convId, tipo: 'in', waId: { not: null } }, orderBy: { createdAt: 'desc' }, select: { waId: true } })
+    const id = idEnWamid(ultimo?.waId)
+    if (id && !/^\d+$/.test(id)) return { recipient: k.waUid }
+  }
+  return destinoWa(k)
 }
 
 /** Códigos de Meta que dicen que el token de la cuenta ya no sirve para esa línea. */
@@ -791,7 +818,7 @@ export async function enviarPorWhatsapp(msgId: string): Promise<void> {
     // Responde citando (context de Meta): el wamid del mensaje citado, si es de esta conversación y ya tiene uno.
     const citaId = txt(obj(m.datos).cita)
     const citado = citaId ? await prisma.crmMensaje.findFirst({ where: { id: citaId, conversacionId: m.conversacionId, waId: { not: null } }, select: { waId: true } }) : null
-    const envio = { messaging_product: 'whatsapp', recipient_type: 'individual', ...destinoWa(m.conversacion.contacto), ...cuerpo, ...(citado?.waId ? { context: { message_id: citado.waId } } : {}) }
+    const envio = { messaging_product: 'whatsapp', recipient_type: 'individual', ...(await destinoWaConv(m.conversacionId, m.conversacion.contacto)), ...cuerpo, ...(citado?.waId ? { context: { message_id: citado.waId } } : {}) }
     const pnid = m.conversacion.linea.phoneNumberId
     type RespEnvio = { messages?: { id?: string }[]; contacts?: { wa_id?: string }[] }
     let r: RespEnvio
