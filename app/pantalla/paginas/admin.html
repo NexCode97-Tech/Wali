@@ -17,6 +17,9 @@
 <meta name="apple-mobile-web-app-title" content="Wali">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
+/* iPhone acerca la pantalla al tocar un campo con letra de menos de 16 px y después se puede arrastrar hacia los lados. En pantallas táctiles los campos van a 16 px. */
+@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea,select{font-size:16px!important}}
+
 /* Panel de superadministrador (maqueta B «Editorial» aprobada el 31-oct en «Maquetas Wali»): pestañas centradas arriba,
    Resumen, Empresas y Finanzas. Solo datos de uso y de cobros: nunca contactos ni mensajes de las empresas.
    Todo lo que viene del API pasa por esc() antes de pintarse; el logo solo se usa si es un data URL de imagen válido.

@@ -18,6 +18,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
 <style>
+/* iPhone acerca la pantalla al tocar un campo con letra de menos de 16 px y después se puede arrastrar hacia los lados. En pantallas táctiles los campos van a 16 px. */
+@media (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]),textarea,select{font-size:16px!important}}
+
 /* Entrada al CRM (maqueta aprobada): diseño de referencia (formulario oscuro a la izquierda, arte con frase que se escribe a la
    derecha), con la marca NexCode97: negro, amarillo e Inter. Una sola apariencia oscura, a propósito. */
 :root{

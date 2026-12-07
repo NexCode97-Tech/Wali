@@ -467,3 +467,4 @@
 - 7 dic: el panel (`/admin`), `usuarios.html` y `marco.html` ahora enlazan el mismo manifiesto y etiquetas de app que el CRM, para que instalar desde cualquier pantalla deje una sola app Wali. Sin subir (el usuario pidió subir solo los íconos).
 
 - 7 dic: se quitó «Unir con otro contacto» del menú de tres puntos del chat (podía confundir). Siguen el aviso «Parece la misma persona…» con su botón Unir y la guía de ayuda «Unir contactos repetidos», a la espera de decisión. Sin subir.
+- 7 dic: en el celular la pantalla se podía arrastrar hacia los lados. Causa: iPhone acerca la vista al tocar un campo con letra de menos de 16 px (buscador 13 px, caja del chat 13,5 px) y no la devuelve. Arreglo: en pantallas táctiles todos los campos van a 16 px (crm.html, entrar.html, admin.html, usuarios.html). Sin subir.
