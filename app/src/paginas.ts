@@ -182,7 +182,7 @@ router.get('/chat.js', (req: Request, res: Response) => {
 })
 
 /** El favicon de Wali (maqueta aprobada el 8-oct): 32 px para la pestaña, 180 para iPhone y el .ico de respaldo. */
-router.get(/^\/img\/wali-(32|180|192|512|w|maskable-512|badge-96)\.png$/, (req: Request, res: Response) => {
+router.get(/^\/img\/wali-(32|180|192|512|w|maskable-512|badge-96|app-180|app-192|app-512|app-maskable-512)\.png$/, (req: Request, res: Response) => {
   res.setHeader('Cache-Control', 'public, max-age=604800')
   res.sendFile(join(PANTALLA, 'img', `wali-${req.params[0]}.png`))
 })
@@ -214,12 +214,12 @@ router.get('/manifest.webmanifest', (_req: Request, res: Response) => {
     start_url: BASE + '/',
     scope: BASE + '/',
     display: 'standalone',
-    background_color: '#0b0b10',
+    background_color: '#ffffff',
     theme_color: '#0b0b10',
     icons: [
-      { src: BASE + '/img/wali-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-      { src: BASE + '/img/wali-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-      { src: BASE + '/img/wali-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      { src: BASE + '/img/wali-app-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
+      { src: BASE + '/img/wali-app-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
+      { src: BASE + '/img/wali-app-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
   }))
 })
