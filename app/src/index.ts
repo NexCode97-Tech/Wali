@@ -34,6 +34,7 @@ import paginas from './paginas'
 import { servirVigia, tunelVigia } from './routes/vigia'
 import { correoEntrante } from './routes/correoEntrante'
 import metaPrivacidadRoutes from './routes/metaPrivacidad'
+import soporteRoutes from './routes/soporte'
 import { calentarAyudaSemantica } from './services/crm/ayudaSemantica'
 
 /**
@@ -176,6 +177,7 @@ app.get('/health', async (_req, res) => {
 })
 
 // ─── API ─────────────────────────────────────────────────────────────────────
+app.use('/api/soporte',        soporteRoutes)
 app.use('/api/auth',           authRoutes)
 app.use('/api/auth',           accesoRoutes)
 app.use('/api/meta',          metaPrivacidadRoutes) // desautorizar y eliminación de datos que pide Meta (firmadas)
