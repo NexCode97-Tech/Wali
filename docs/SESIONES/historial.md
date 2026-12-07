@@ -455,3 +455,5 @@
 - Commit 0e2fdc3, sin push. Falta la maqueta del selector de escritorio.
 - Selector de escritorio: título y destinos juntos al centro, columnas simétricas pegadas al astronauta, sin el doble aro amarillo. Maquetas en el lienzo «Maquetas Wali» (MacBook, iPad Pro 11, iPhone 17 Pro), esperando aprobación. Sin push.
 - Maquetas rehechas con marcos reales (MacBook con navegador, iPad Pro 11 e iPhone 17 Pro de frente) y avatares tal cual producción. Corregido el «·» del avatar en el selector: nombres sin letras (emoji o teléfono) ahora muestran silueta; el servidor recorta espacios del nombre. Sin push.
+- 7 dic: canal de soporte de solo lectura `POST /api/soporte/consulta` (transacción READ ONLY, 20 s, máx. 500 filas, tapa secretos, correos y teléfonos; apagado si falta SOPORTE_TOKEN). Sin push. Pendiente: crear SOPORTE_TOKEN en Railway y guardarlo como credencial de la sesión.
+- 7 dic: audios de Jenny (#5641/#5672) bloqueados con «más de 24 horas» aunque la pantalla decía «quedan 22 h». Sospecha: el cliente escribió por otra línea o en otro ticket; falta confirmarlo en la base.
