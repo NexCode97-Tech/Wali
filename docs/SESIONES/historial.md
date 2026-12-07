@@ -466,3 +466,4 @@
 - 7 dic: ícono de la app instalada con fondo blanco y el logotipo completo (`wali-app-180/192/512.png` y `wali-app-maskable-512.png`, logo al 66 % para el círculo de Android). Manifiesto y `apple-touch-icon` apuntan a ellos y el fondo de arranque pasó a blanco. `wali-512.png` sigue transparente para la intro y el login.
 - 7 dic: el panel (`/admin`), `usuarios.html` y `marco.html` ahora enlazan el mismo manifiesto y etiquetas de app que el CRM, para que instalar desde cualquier pantalla deje una sola app Wali. Sin subir (el usuario pidió subir solo los íconos).
 
+- 7 dic: se quitó «Unir con otro contacto» del menú de tres puntos del chat (podía confundir). Siguen el aviso «Parece la misma persona…» con su botón Unir y la guía de ayuda «Unir contactos repetidos», a la espera de decisión. Sin subir.

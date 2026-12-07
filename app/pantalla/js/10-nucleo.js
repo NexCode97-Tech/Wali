@@ -1539,7 +1539,7 @@ document.querySelector('.chat').addEventListener('click', e => {
 // Menú «Más»
 document.getElementById('b-mas').addEventListener('click', e => {
   e.stopPropagation(); const m = document.getElementById('m-mas'); const c = conv();
-  m.innerHTML = [['silenciar','bell-off', silenciado(c) ? 'Quitar el silencio' : 'Silenciar sus mensajes'],['unir','merge','Unir con otro contacto'],['nocontactar','block', c.noContactar ? 'Quitar «no contactar»' : 'No contactar'],['-'],['exportar','download','Exportar el chat'],['spam','shield-x','Marcar como spam','peligro'],['-'],['borrar','x','Borrar sus datos']].map(([k, ic, n, cls]) => k === '-' ? '<hr>' : `<button type="button" data-mas="${k}"${cls ? ` class="${cls}"` : ''}>${I(ic)}${n}</button>`).join('');
+  m.innerHTML = [['silenciar','bell-off', silenciado(c) ? 'Quitar el silencio' : 'Silenciar sus mensajes'],['nocontactar','block', c.noContactar ? 'Quitar «no contactar»' : 'No contactar'],['-'],['exportar','download','Exportar el chat'],['spam','shield-x','Marcar como spam','peligro'],['-'],['borrar','x','Borrar sus datos']].map(([k, ic, n, cls]) => k === '-' ? '<hr>' : `<button type="button" data-mas="${k}"${cls ? ` class="${cls}"` : ''}>${I(ic)}${n}</button>`).join('');
   m.hidden = !m.hidden;
 });
 document.addEventListener('click', e => { if (!e.target.closest('#b-mas')) document.getElementById('m-mas').hidden = true; if (!e.target.closest('#b-clip') && !e.target.closest('#matp')) document.getElementById('matp').hidden = true; if (!e.target.closest('#b-prog') && !e.target.closest('#progp')) document.getElementById('progp').hidden = true; });
