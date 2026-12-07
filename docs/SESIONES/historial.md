@@ -22,6 +22,11 @@
 - Login: al elegir destino ya no ofrece autocompletar.
 - Imagen para compartir de walicrm.com con el letrero real.
 
+## Pendientes por hacer (7-dic)
+- **Calendario interno de Wali.** Vista de calendario propia para ver y configurar mejor los recordatorios de seguimiento.
+- **Opción «Agendar» en ese calendario, conectada a Google Calendar.** Las citas con clientes se agendan desde Wali y quedan en Google Calendar. Los recordatorios internos se quedan solo en Wali.
+- **Comunidad interna de cada espacio de trabajo.** Tablero de noticias del equipo, anuncios internos entre miembros y un lugar para guardar comprobantes de compra, archivos y documentos parecidos.
+
 ## Pendientes (10-nov)
 - PayPal en Whop, cobro por número de usuarios, registrar reembolsos.
 - Probar en producción las acciones en lote que faltan.
@@ -460,3 +465,4 @@
 - 7 dic: causa real de los audios de Jenny (conv 5641): escribió a las 8:42 con su @usuario de WhatsApp (BSUID, wamid «CO.…») y Wali le contestaba a su teléfono; Meta lo toma como otra persona y rechaza con 131047. Arreglo: `destinoWaConv` responde a la identidad del último mensaje del cliente (envíos y reacciones). Probado con el wamid real. Sin push. Canal de soporte activo (SOPORTE_TOKEN cargado en Railway por CLI, sin pasar por el chat).
 - 7 dic: ícono de la app instalada con fondo blanco y el logotipo completo (`wali-app-180/192/512.png` y `wali-app-maskable-512.png`, logo al 66 % para el círculo de Android). Manifiesto y `apple-touch-icon` apuntan a ellos y el fondo de arranque pasó a blanco. `wali-512.png` sigue transparente para la intro y el login.
 - 7 dic: el panel (`/admin`), `usuarios.html` y `marco.html` ahora enlazan el mismo manifiesto y etiquetas de app que el CRM, para que instalar desde cualquier pantalla deje una sola app Wali. Sin subir (el usuario pidió subir solo los íconos).
+
