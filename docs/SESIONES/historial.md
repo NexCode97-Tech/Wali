@@ -559,3 +559,4 @@
 - v87 · Nueva difusión › Cuándo: Día con calendario y Hora con casillas por franja (mañana, tarde, noche), los mismos componentes de Recordatorios (rcp-*). Solo deja elegir días y horas que permite la Ley 2300; en celular salen como hoja inferior. Capa cal.js/cal.css.
 - v88 · Botones de la cabecera de cada página iguales al de Contactos (42 px, esquinas de 14, letra 13): Nueva difusión, Nueva plantilla y Crear agente. Medidos en las cuatro páginas.
 - 8 dic 2026 · Maqueta v89: hora libre (hora, minuto, a. m./p. m., sin valor por defecto, valida la Ley 2300 y botón Listo), velocidad de envío como control propio y redibujos de fondo sin animación en todo Wali (renderQuieto en 80-datos.js).
+- 8 dic 2026 · Maqueta v90: se quita «Velocidad de envío» (siempre 500 por hora) y la hora pasa a dos campos que se escriben o se mueven con flechas, más a. m./p. m., sin valor por defecto.
