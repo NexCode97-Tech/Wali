@@ -494,3 +494,4 @@
 - 8 dic: maqueta en vivo, el desplegable de Etapa en Contacto nuevo abre sobre su campo (antes salía arriba a la izquierda porque el campo se ocultaba al abrir).
 - 8 dic: maqueta en vivo, Contacto nuevo queda con tres campos (nombre, celular, correo opcional). Sin etapa (entra como Nuevo lead), ciudad, empresa, producto ni asesor (queda asignado a quien lo crea). Decidido con el usuario.
 - 8 dic: maqueta en vivo, Contacto nuevo con Nombre y Apellido separados (se unen al guardar), modal de 600 px en dos columnas.
+- 8 dic: maqueta en vivo, animación de «Contacto agregado» (círculo verde que se dibuja con el chulo) al guardar un contacto; el celular solo acepta números y abre el teclado numérico.
