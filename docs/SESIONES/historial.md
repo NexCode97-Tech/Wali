@@ -505,3 +505,4 @@
 - 8 dic 2026 · Maqueta en vivo: formulario de agregar contacto en celular con Nombre, Apellido, Celular y Correo; animación de éxito en todos los avisos de guardado; en tablet los íconos de la fila del buscador centrados y el buscador estirado al espacio libre.
 - 8 dic 2026 · Maqueta en vivo: avatar del miembro en celular redondo y centrado (admite foto); tarjetas de contacto en celular reorganizadas (canal como insignia del avatar, hora junto al teléfono, «…» arriba); buscador de escritorio estirado hasta los filtros, que quedan juntos con Columnas.
 - 8 dic 2026 · Maqueta en vivo: en las tarjetas de contacto del celular la fecha pasa arriba a la derecha, junto al nombre, y los «…» abajo a la derecha, en la fila de etapa y miembro.
+- 8 dic 2026 · Maqueta en vivo: tarjetas de contacto en celular con el miembro alineado a la derecha y la fecha junto a los «…» arriba.
