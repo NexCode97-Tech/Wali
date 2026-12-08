@@ -498,3 +498,4 @@
 - 8 dic: maqueta en vivo, Exportar abre opciones (seleccionados, esta vista o todos; Excel o CSV; incluir conversaciones) con animación de descarga lista. Pies de todos los diálogos con los mismos botones (Cancelar gris, acción principal ancha, 44 px). Zona de archivo de Importar con el estilo común.
 - 8 dic: maqueta en vivo, todos los diálogos con el mismo ancho (600), la misma altura de arranque (14 % de la pantalla), los mismos márgenes y la X en el mismo sitio. Exportar muestra cómo llega la descarga: un solo archivo, o con chats un .zip con contactos y una carpeta de conversaciones, un archivo por contacto.
 - 8 dic: maqueta en vivo, todos los modales centrados vertical y horizontalmente (se quitó el arranque arriba); Contacto nuevo sin el espacio vacío bajo los campos.
+- 8 dic: maqueta en vivo, Exportar centrado con margen parejo (24 px mínimo) y scroll interno cuando no cabe. Regla nueva: modales siempre centrados.
