@@ -513,3 +513,4 @@
 - 8 dic 2026 · Maqueta en vivo: panel de chat del embudo rediseñado (nombre con #ticket, bandera y teléfono, etiquetas en píldora de color, franja del recordatorio con fecha, cambios de etapa agrupados en una línea desplegable, aviso de las 23 h en píldora).
 - 8 dic 2026 · Maqueta en vivo: embudo con botón Filtros de selección múltiple (Etiqueta, Miembro, Canal; cuenta por columna y contador; se cierra al volver a tocarlo). Embudo en celular rediseñado: etapas en píldoras de color arriba, una etapa a lo ancho que se desliza con el dedo, y «•••» en la tarjeta abre una hoja inferior «Mover a» con las etapas.
 - 8 dic 2026 · Maqueta Wali en vivo · Embudo con barra de búsqueda (nombre, teléfono o #ticket), combinada con Filtros, en escritorio, tablet y celular.
+- 8 dic 2026 · Maqueta Wali en vivo · Embudo sin el subtítulo «Arrastra una conversación…» en ningún equipo.
