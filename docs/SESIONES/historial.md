@@ -550,3 +550,4 @@
 - v78 · Nueva difusión: etapas y segmentos con selección múltiple y mezclados (sin repetir personas), fichas con X para quitar. Difusiones: buscador a la izquierda de las pestañas.
 - v79 · Difusiones: el buscador usa el mismo componente que Contactos (label.search), medido igual.
 - v80 · Nueva difusión: filtro y contador de personas en la misma fila (escritorio, tablet y celular); el costo pasa junto a Siguiente.
+- v81 · Difusiones: vuelve el modo quieto (se había borrado por error en v79); el redibujo de cada 30 s ya no repite animaciones en la lista ni en Nueva difusión.
