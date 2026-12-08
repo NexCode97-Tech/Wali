@@ -7,6 +7,8 @@
  * diasPermitidos y horarioLegal). Pausar escribe `pausa` en la difusión del ajuste; el motor (difusiones.ts) la respeta.
  */
 const DF_IC_COPIA = '<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';
+/** «A, B y C»: una lista corta en español. */
+const dfLista = L => L.length > 1 ? L.slice(0, -1).join(', ') + ' y ' + L[L.length - 1] : L.join('');
 const dfNum = x => (x || 0).toLocaleString('es-CO');
 const dfUsd = x => x.toLocaleString('es-CO', {style: 'currency', currency: 'USD'});
 const dfTarifa = nombre => ((TPL.find(t => t.n === nombre) || {}).c === 'Utilidad' ? 0.0008 : 0.0125);
@@ -121,7 +123,7 @@ difusion = function(){
   const cuandoTxt = d.cuando === 'ahora' ? 'Ahora' : `${dia[1]} · ${fmtMin(+d.hora)}`;
   const linea = LINEAS.find(l => l.id === d.linea), ritmo = d.ritmo || 200;
   const resumen = [
-    !total ? 'Elige a quién le llega' : `${d.publico === 'sel' ? `Los ${d.seleccion} contactos elegidos` : segD ? 'Segmento: ' + segD.n : [...d.aud].join(' y ')} · ${dfNum(total)} ${total === 1 ? 'persona' : 'personas'}`,
+    !total ? 'Elige a quién le llega' : `${d.publico === 'sel' ? `Los ${d.seleccion} contactos elegidos` : segD ? 'Segmento: ' + segD.n : dfLista([...d.aud])} · ${dfNum(total)} ${total === 1 ? 'persona' : 'personas'}`,
     tpl ? `${tpl.n} · ${tpl.c || 'Marketing'}` : TPL.length ? 'Elige una plantilla aprobada' : 'Todavía no hay plantillas aprobadas por Meta',
     linea ? `${linea.n} · ${cuandoTxt}` : 'Elige la línea de salida'];
   const listo = [total > 0, !!tpl, !!linea];
@@ -175,7 +177,7 @@ document.addEventListener('click', e => {
   if (t.closest('#b-dif')) {
     // El líder (st.rol 'l'); a quien configura sin liderar lo atiende 62-vistas-rol.js antes que esto.
     if (st.rol !== 'l') { toast('Las difusiones las envía el líder de Ventas'); return; }
-    st.dif = {aud: new Set(['En seguimiento', 'Sin respuesta']), tpl: (TPL[0] || {}).n || '', linea: (LINEAS[0] || {}).id || null, cuando: 'ahora'}; render(); return;
+    st.dif = {aud: new Set(['En seguimiento', 'Sin respuesta'].filter(n => audiencia().some(([x]) => x === n))), tpl: (TPL[0] || {}).n || '', linea: (LINEAS[0] || {}).id || null, cuando: 'ahora'}; render(); return;
   }
   const tb = t.closest('[data-df-tab]'); if (tb) { st.difTab = tb.dataset.dfTab; render(); return; }
   const dm = dfMenuDe && DIFUSIONES.find(x => x.id === dfMenuDe);
