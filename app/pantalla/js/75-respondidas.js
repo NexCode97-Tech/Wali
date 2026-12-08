@@ -62,7 +62,14 @@ document.addEventListener('click', e => {
   st.resp = b.dataset.rp; const p = respFiltrar(visiblesSinResp())[0]; if (p) st.sel = p.id; render();
 }, true);
 // Al responder deja de esperar aquí mismo (el API lo confirma con la conversación actualizada).
+// 8-dic: se mira la conversación que de verdad recibió el mensaje, no st.sel: desde el panel del Embudo se responde a la
+// del panel, y st.sel podía ser otra, así que la tarjeta no salía del tablero hasta que el servidor confirmaba.
 document.getElementById('enviar').addEventListener('click', () => {
-  if (st.modo === 'n') return; const c = CONV.find(x => x.id === st.sel); if (!c || !ta.value.trim()) return;
-  setTimeout(() => { if (c.msgs.some(m => m.out != null && m.h === 'ahora')) { c.esperaMin = 0; c.espera = null; render(); } }, 0);
+  if (st.modo === 'n') return;
+  const antes = new Map(CONV.map(x => [x, x.msgs.length]));
+  setTimeout(() => {
+    const L = CONV.filter(x => antes.has(x) && x.msgs.slice(antes.get(x)).some(m => m.out != null && m.h === 'ahora'));
+    if (!L.length) return; // También _t.espera: tiempos() vuelve a calcular la espera desde ahí en cada repintado.
+    for (const c of L) { c.esperaMin = 0; c.espera = null; if (c._t) c._t.espera = null; } render();
+  }, 0);
 }, true);
