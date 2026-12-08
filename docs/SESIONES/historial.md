@@ -552,3 +552,4 @@
 - v80 · Nueva difusión: filtro y contador de personas en la misma fila (escritorio, tablet y celular); el costo pasa junto a Siguiente.
 - v81 · Difusiones: vuelve el modo quieto (se había borrado por error en v79); el redibujo de cada 30 s ya no repite animaciones en la lista ni en Nueva difusión.
 - v82 · Nueva difusión: número centrado exacto en su círculo y alineado con el título de cada paso; la descripción va debajo del título.
+- v83 · Contactos: filtro «Segmento» (desplegable con los segmentos guardados, su conteo y «+ Nuevo segmento») junto a Etapa, Miembro y Canal. Arregla que los segmentos no tenían entrada en la lista (77-contactos-lista.js).

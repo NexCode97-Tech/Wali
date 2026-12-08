@@ -63,7 +63,9 @@ paginaContactos = function(){
     <h5>Otros</h5>${v('nocontactar', 'block', 'No contactar', cn(conteo && conteo.nocontactar))}${v('spam', 'shield-x', 'Spam', cn(conteo && conteo.spam))}</nav>`;
   const pills = CK_PILLS.map(k => { const val = ct.f[k], n = ckCampo(k)[1];
     return val ? `<span class="ck-pill on"><button type="button" data-ck-pill="${k}">${esc(n)}: <b>${esc(etiquetaFiltro(k, val))}</b></button><button type="button" class="q" data-ct-quitar="${k}" aria-label="Quitar el filtro ${esc(n)}">${I('x')}</button></span>`
-      : `<button type="button" class="ck-pill" data-ck-pill="${k}" aria-haspopup="menu">${esc(n)}${I('chev')}</button>`; }).join('');
+      : `<button type="button" class="ck-pill" data-ck-pill="${k}" aria-haspopup="menu">${esc(n)}${I('chev')}</button>`; }).join('')
+    + (ct.vista.startsWith('seg:') ? `<span class="ck-pill on"><button type="button" data-cl-segs="1" aria-haspopup="menu">Segmento: <b>${esc(vistaN)}</b></button><button type="button" class="q" data-cl-v="todos" aria-label="Quitar el filtro Segmento">${I('x')}</button></span>`
+      : `<button type="button" class="ck-pill" data-cl-segs="1" aria-haspopup="menu">Segmento${I('chev')}</button>`);
   const ficha = C.ficha && filas.find(k => k.contactoId === C.ficha);
   if (C.ficha && D && !ficha) C.ficha = null;
   // La ficha se dibuja encima de la tabla: la tabla no se encoge y sigue con todas sus columnas.
@@ -147,6 +149,9 @@ async function clEnGrupo(cambio, ok){
   toast(fallos ? `${n - fallos} de ${n} listos; ${fallos} no se pudieron cambiar` : ok(n));
 }
 
+// Se mira antes del clic: el cierre general de 76-contactos.js ya lo quitó cuando llega este clic.
+let clSegsAbierto = false;
+document.addEventListener('pointerdown', () => { clSegsAbierto = !!document.querySelector('.ck-flmenu[data-de="segs"]'); }, true);
 document.addEventListener('click', e => {
   if (st.pagina !== 'contactos') return;
   const t = e.target instanceof Element ? e.target : null; if (!t) return;
@@ -158,6 +163,12 @@ document.addEventListener('click', e => {
     ckFlotante(vs, `${op('todos', 'users', 'Todos', c && c.todos)}${op('nuevos', 'clock', 'Nuevos esta semana', c && c.nuevos)}${op('mios', 'user', 'Mis contactos', c && c.mios)}
       <small>Segmentos</small>${segs.map(s => op('seg:' + s.id, 'filter', s.n, c && c.segmentos[s.id])).join('')}<button type="button" data-ck-seg="1">${I('plus')}<span>Nuevo segmento</span></button>
       <small>Otros</small>${op('nocontactar', 'block', 'No contactar', c && c.nocontactar)}${op('spam', 'shield-x', 'Spam', c && c.spam)}`);
+    return; }
+  const sg = t.closest('[data-cl-segs]');
+  if (sg) { e.stopPropagation(); if (clSegsAbierto) { clSegsAbierto = false; ckCerrarFlotantes(); return; }
+    const c = C.datos ? C.datos.conteos : null, segs = [...SEGMENTOS.filter(x => x.id !== 'nuevos'), ...(st.ct.propios || [])];
+    ckFlotante(sg, `${segs.length ? segs.map(x => `<button type="button" role="menuitemradio" aria-checked="${st.ct.vista === 'seg:' + x.id}" data-cl-v="seg:${esc(x.id)}">${I('filter')}<span>${esc(x.n)}</span>${c && c.segmentos && c.segmentos[x.id] != null ? `<em>${Number(c.segmentos[x.id]).toLocaleString('es-CO')}</em>` : ''}</button>`).join('') : '<small>Todavía no hay segmentos</small>'}<button type="button" data-ck-seg="1">${I('plus')}<span>Nuevo segmento</span></button>`);
+    document.querySelector('.ck-flmenu')?.setAttribute('data-de', 'segs'); clSegsAbierto = true;
     return; }
   const v = t.closest('[data-cl-v]'); if (v) { st.ct.vista = v.dataset.clV; C.pag = 1; C.sel.clear(); C.ficha = null; ckCerrarFlotantes(); render(); return; }
   const tm = t.closest('[data-cl-tams]'); if (tm) { e.stopPropagation(); ckFlotante(tm, CL_TAMS.map(n => `<button type="button" role="menuitemradio" aria-checked="${C.tam === n}" data-cl-tam="${n}">${n} por página</button>`).join('')); return; }
