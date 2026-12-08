@@ -487,3 +487,4 @@
 - 8 dic: maqueta en vivo, círculos de pasos hechos en Primeros pasos en verde (#16a34a) en vez de negro.
 - 8 dic: maqueta en vivo, filtros de Contactos con punto de color por etapa y etiqueta, ícono por canal e iniciales por miembro.
 - 8 dic: maqueta en vivo, el selector amarillo de la barra lateral ya no parpadea al cambiar de pestaña en Contactos.
+- 8 dic: maqueta en vivo, menú Canal de Contactos con los logos SVG oficiales a color, centrados (3,5 px a cada lado). Regla nueva guardada: logos siempre SVG real, a color y centrados.
