@@ -482,3 +482,4 @@
 - 8-dic · Maqueta en vivo: el botón de reaccionar ya no brinca al presionarlo. La causa era la regla de presión de la maqueta (transform: scale) que pisaba el translateY(-50%) que lo centra; ahora usa la propiedad scale, igual que 89-motion.js en producción.
 - 8-dic · Maqueta en vivo, tablet: los marcos ya cargan la app al tamaño real del equipo (sin carga diferida y avisando el tamaño al iframe), así la lista y el chat llenan todo el ancho; pestañas Mías · Sin asignar · Todas y Por responder · Respondidas caben en la lista angosta; la tarjeta seleccionada no se sale.
 - 8 dic: maqueta en vivo, menú del celular con fondo sólido y paneles del celular a ras del marco, sin espacios vacíos.
+- 8 dic: maqueta en vivo, en celular fondo blanco sólido sin el fondo líquido de escritorio; tablet queda igual.
