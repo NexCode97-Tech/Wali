@@ -28,7 +28,11 @@ function dfBarra(v){
     <div class="df-cif"><span><b>${dfNum(v.resp)}</b> respondieron</span><span><b>${v.ent ? Math.round(v.le / v.ent * 100) : 0} %</b> leyeron</span><span>${dfNum(v.ent)} recibidos</span></div></div>`;
 }
 
+let dfUltima = null;
 function paginaDifusiones(el){
+  // El refresco de cada 30 s (80-datos.js) redibuja la página: con la misma pestaña no se repite la entrada animada.
+  const llave = (st.difTab || 'todas') + '|' + DIFUSIONES.length;
+  el.classList.toggle('df-quieto', llave === dfUltima && !!el.querySelector(':scope > .df-tb')); dfUltima = llave;
   const tab = st.difTab || 'todas', hace30 = Date.now() - 30 * 864e5;
   const filas = DIFUSIONES.map(d => ({d, v: dfEstado(d)}));
   const cuenta = g => g === 'todas' ? filas.length : filas.filter(f => f.v.grupo === g).length;
@@ -284,5 +288,6 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 @keyframes df-llena{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @media (max-width:960px){.df-nueva{grid-template-columns:1fr}.df-lado{position:static}}
 @media (max-width:560px){.df-tpls,.df-dos{grid-template-columns:1fr}.df-res{min-width:160px}}
+.df-quieto .df-tb tbody tr,.df-quieto .df-bar b{animation:none}
 @media (prefers-reduced-motion:reduce){.df-tb tbody tr,.df-bar b,.df-menu,.df-sec,.df-sb,.df-msj,.df-r{animation:none}.df-panel{transition:none}}
 </style>`);
