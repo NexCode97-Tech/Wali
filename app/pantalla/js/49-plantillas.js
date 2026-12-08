@@ -35,7 +35,8 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .tp-nom small{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12px;color:var(--ink3)}
 .tp-nom small i{width:7px;height:7px;border-radius:50%}
 .tp-chat{background-color:#f3f4f6;border-radius:12px;padding:10px;min-width:0}
-.tp-burb{max-width:440px;padding:9px 12px 9px 13px;border-radius:12px;border-top-left-radius:4px;background:#fff;border:1px solid var(--line);font-size:13px;line-height:1.45;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tp-burb{max-width:440px;padding:9px 12px 9px 13px;border-radius:12px;border-top-left-radius:4px;background:#fff;border:1px solid var(--line);font-size:13px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+.tp-txt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tp-var{background:#FFF4C2;border-radius:4px;padding:0 3px;font-weight:500}
 .tp-lnc{display:flex;align-items:center;gap:10px;min-width:0}
 .tp-caras{display:flex;flex:none}
@@ -298,7 +299,7 @@ function paginaPlantillas(){
     const [e, et] = tpEstado(p), k = tpClave(p), ab = st.tp.menu === k;
     return `<div class="tp-fila" data-tp-q="${esc(tpBusca(p))}"${q && !tpBusca(p).includes(q) ? ' hidden' : ''}>
       <div class="tp-nom"><b>${esc(p.n)}</b><small>${p.c ? `<i style="background:${TP_CAT_COL[p.c] || '#9ca3af'}"></i>${esc(p.c)}` : ''}${p.borrador ? ' · Solo tú lo ves' : ' · Español'}</small></div>
-      <div class="tp-chat"><div class="tp-burb">${tpCuerpo(p.b) || '<span class="muted">Sin texto todavía</span>'}</div></div>
+      <div class="tp-chat"><div class="tp-burb"><span class="tp-txt">${tpCuerpo(p.b) || '<span class="muted">Sin texto todavía</span>'}</span></div></div>
       ${tpEquiposCelda(p)}
       <span><span class="tp-est ${e}"><i></i>${esc(et)}</span></span>
       <div class="tp-num">${p.u ? p.u.toLocaleString('es-CO') : '—'}</div>
