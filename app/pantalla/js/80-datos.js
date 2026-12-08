@@ -701,11 +701,19 @@ const crmDatos = (() => {
     if (a && a !== document.body && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName) && a.id !== 'ta' && a.id !== 'q' && a.closest('#page, #panel, #ov-x, #ov, #ov-res')) return true;
     return !!document.querySelector('#panel .menu:not([hidden]), #page .menu:not([hidden]), #page .eqr-menu');
   }
+  /* Repintar por datos o por el reloj, no por un toque: la pantalla se actualiza sin que nada vuelva a «entrar».
+     Mientras dura, html.wali-quieto deja las animaciones en duración 0 (terminan en su sitio) y apaga las transiciones;
+     no se usa animation:none porque al quitar la clase la animación arrancaría de nuevo. Vale para toda página. */
+  function renderQuieto(){
+    const h = document.documentElement; h.classList.add('wali-quieto');
+    try { render(); } finally { requestAnimationFrame(() => requestAnimationFrame(() => h.classList.remove('wali-quieto'))); }
+  }
+  if (!document.getElementById('wali-quieto-css')) { const e = document.createElement('style'); e.id = 'wali-quieto-css'; e.textContent = 'html.wali-quieto *,html.wali-quieto *::before,html.wali-quieto *::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}'; document.head.append(e); }
   function repintarPronto(){
     if (timerPintar || !listo) return;
-    timerPintar = setTimeout(() => { timerPintar = null; if (ocupado()) { pintarPendiente = true; return; } pintarPendiente = false; render(); }, 120);
+    timerPintar = setTimeout(() => { timerPintar = null; if (ocupado()) { pintarPendiente = true; return; } pintarPendiente = false; renderQuieto(); }, 120);
   }
-  const pintarSiQuedo = () => setTimeout(() => { if (pintarPendiente && !ocupado()) { pintarPendiente = false; render(); } }, 60);
+  const pintarSiQuedo = () => setTimeout(() => { if (pintarPendiente && !ocupado()) { pintarPendiente = false; renderQuieto(); } }, 60);
   document.addEventListener('focusout', pintarSiQuedo, true);
   document.addEventListener('click', pintarSiQuedo);
   // Los tiempos («hace 5 min», la ventana de 24 h, los recordatorios) se actualizan solos.
