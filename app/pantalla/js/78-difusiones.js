@@ -252,7 +252,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .df-r .av{width:30px;height:30px;font-size:11px;flex:none}
 .df-rt{flex:1;min-width:0}.df-rt b{display:block;font-size:13px;font-weight:600}.df-rt small{display:block;font-size:12px;color:var(--ink3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .df-r time{font-size:11.5px;color:var(--ink4);white-space:nowrap}
-.df-tit{display:flex;gap:12px;align-items:center}
+.df-tit{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:12px;row-gap:2px;align-items:center}.df-tit>div{display:contents}.df-tit>.btn{grid-row:1}.df-tit h2{grid-column:2;grid-row:1;margin:0}.df-tit .sub{grid-column:2;grid-row:2;margin:0}
 .df-nueva{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:24px;align-items:start}
 .df-sec{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:12px;animation:df-entra .45s cubic-bezier(.16,1,.3,1) both;transition:border-color .2s}
 .df-sec.ab{border-color:#0b0b10}

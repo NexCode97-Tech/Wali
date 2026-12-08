@@ -202,6 +202,14 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .mv-velo.sale{animation:mv-apaga .24s ease-in forwards;pointer-events:none}
 @keyframes mv-baja{to{transform:translateY(100%)}}
 @keyframes mv-apaga{to{opacity:0}}
+/* En el celular toda ventana sale igual que las hojas: sube desde abajo pegada al borde y baja al cerrarse. */
+@media (max-width:760px){
+.ov:not([hidden]){place-items:end stretch!important;align-items:end!important;justify-content:stretch!important;padding:0!important;animation:mv-aparece .2s ease-out}
+.ov > .dlg{width:100%!important;max-width:none!important;margin:0!important;border-radius:22px 22px 0 0!important;max-height:88dvh;overflow-y:auto;overscroll-behavior:contain;padding-bottom:calc(env(safe-area-inset-bottom, 0px) + 16px)!important;animation:mv-sube .32s cubic-bezier(.22,1,.36,1)!important}
+.ov.sale{animation:mv-apaga .24s ease-in forwards;pointer-events:none}
+.ov.sale > .dlg{animation:mv-baja .24s cubic-bezier(.4,0,1,1) forwards!important}
+}
+@media (prefers-reduced-motion:reduce){.ov > .dlg,.ov.sale > .dlg{animation-duration:.01s!important}}
 @keyframes mv-aparece{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.mv-hoja,.mv-velo{animation:none}}
 .mv-hcab{padding:10px 18px 10px;display:flex;flex-direction:column;gap:12px}

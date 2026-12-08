@@ -1437,7 +1437,13 @@ const pasosHTML = (nombres, actual) => { const fin = actual > nombres.length;
     return `<div class="${cls}"${cls === 'on' ? ' aria-current="step"' : ''}><i>${i + 1 < actual ? I('check') : i + 1}</i>${n}</div>`; }).join('')}</div>`; };
 // Todo diálogo lleva su botón de cerrar arriba a la derecha (además de Escape y el clic afuera).
 function abrirDialogo(html, clase = ''){ const d = document.getElementById('dlg-x'); d.className = 'dlg' + (clase ? ' ' + clase : ''); d.innerHTML = `<button type="button" class="dlg-cerrar" data-cerrar-dlg="1" aria-label="Cerrar">${I('x')}</button>` + html; document.getElementById('ov-x').hidden = false; }
-function cerrarDialogo(){ document.getElementById('ov-x').hidden = true; }
+function cerrarDialogo(){
+  const ov = document.getElementById('ov-x'); if (ov.hidden) return;
+  // En el celular la ventana baja antes de esconderse, igual que las hojas de 81-movil.js.
+  if (!matchMedia('(max-width:760px)').matches || matchMedia('(prefers-reduced-motion:reduce)').matches) { ov.hidden = true; return; }
+  if (ov.classList.contains('sale')) return;
+  ov.classList.add('sale'); setTimeout(() => { ov.hidden = true; ov.classList.remove('sale'); }, 240);
+}
 document.getElementById('ov-x').addEventListener('click', e => {
   if (e.target.id === 'ov-x' || e.target.closest('[data-cerrar-dlg]')) { cerrarDialogo(); return; }
 });
