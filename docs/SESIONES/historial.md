@@ -489,3 +489,4 @@
 - 8 dic: maqueta en vivo, el selector amarillo de la barra lateral ya no parpadea al cambiar de pestaña en Contactos.
 - 8 dic: maqueta en vivo, menú Canal de Contactos con los logos SVG oficiales a color, centrados (3,5 px a cada lado). Regla nueva guardada: logos siempre SVG real, a color y centrados.
 - 8 dic: maqueta en vivo, todas las barras de búsqueda con el mismo estilo (fondo #f3f2ee, sin borde, radio 14, alto 42).
+- 8 dic: maqueta en vivo, Contacto nuevo pasa a modal centrado en escritorio y tablet (hoja inferior en celular); avatar circular, cerrar neutro, campos y botones con el estilo común. Pestañas y barra de filtros de Contactos alineadas con la tabla.
