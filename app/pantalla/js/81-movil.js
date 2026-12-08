@@ -34,7 +34,7 @@ function mvHoja(html, {clase = '', alCerrar = null, etiqueta = ''} = {}){
   h.setAttribute('role', 'dialog'); h.setAttribute('aria-modal', 'true'); if (etiqueta) h.setAttribute('aria-label', etiqueta);
   h.insertAdjacentHTML('beforeend', html);
   document.body.append(velo, h);
-  const cerrar = () => { const i = MV_HOJAS.indexOf(cerrar); if (i < 0) return; MV_HOJAS.splice(i, 1); velo.remove(); h.remove(); if (alCerrar) alCerrar(); };
+  const cerrar = () => { const i = MV_HOJAS.indexOf(cerrar); if (i < 0) return; MV_HOJAS.splice(i, 1); h.classList.add('sale'); velo.classList.add('sale'); const fin = () => { velo.remove(); h.remove(); }; h.addEventListener('animationend', fin, {once: true}); setTimeout(fin, 320); if (alCerrar) alCerrar(); };
   velo.addEventListener('click', cerrar);
   h.addEventListener('click', e => { if (e.target instanceof Element && e.target.closest('[data-mvh-cerrar]')) cerrar(); });
   MV_HOJAS.push(cerrar);
@@ -198,6 +198,10 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .mv-hoja.alta{height:82vh;height:82dvh}
 .mv-hoja > *{flex:none}
 @keyframes mv-sube{from{transform:translateY(100%)}}
+.mv-hoja.sale{animation:mv-baja .24s cubic-bezier(.4,0,1,1) forwards;pointer-events:none}
+.mv-velo.sale{animation:mv-apaga .24s ease-in forwards;pointer-events:none}
+@keyframes mv-baja{to{transform:translateY(100%)}}
+@keyframes mv-apaga{to{opacity:0}}
 @keyframes mv-aparece{from{opacity:0}}
 @media (prefers-reduced-motion:reduce){.mv-hoja,.mv-velo{animation:none}}
 .mv-hcab{padding:10px 18px 10px;display:flex;flex-direction:column;gap:12px}
