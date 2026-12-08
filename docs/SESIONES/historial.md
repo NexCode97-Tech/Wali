@@ -502,3 +502,4 @@
 - 8 dic: maqueta en vivo, en tablet los filtros de Contactos van en un solo botón «Filtros» con todas las secciones (etapa, miembro, canal, etiqueta, origen), contador de filtros activos y «Quitar filtros».
 - 8 dic: maqueta en vivo, en tablet el botón Filtros de Contactos queda a la derecha, junto a Columnas.
 - 8 dic 2026 · Maqueta en vivo: filtros de contactos con selección múltiple (casillas, menú abierto mientras se marca, «Etapa: 2 seleccionados»); todo desplegable se cierra al volver a tocar su botón; en tablet Importar, Exportar y Agregar contacto pasan a la fila del buscador como íconos, en el orden del celular.
+- 8 dic 2026 · Maqueta en vivo: formulario de agregar contacto en celular con Nombre, Apellido, Celular y Correo; animación de éxito en todos los avisos de guardado; en tablet los íconos de la fila del buscador centrados y el buscador estirado al espacio libre.
