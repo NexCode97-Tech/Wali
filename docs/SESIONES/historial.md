@@ -511,3 +511,4 @@
 - 8 dic 2026 · Maqueta en vivo: bandera del país junto al teléfono en las tarjetas del embudo (la misma del selector de país).
 - 8 dic 2026 · Maqueta en vivo: columna «Agregar etapa» al final del embudo, solo para el líder (nombre, color de la paleta, Enter crea); la tarjeta arrastrada conserva su tamaño dentro de los marcos de la maqueta.
 - 8 dic 2026 · Maqueta en vivo: panel de chat del embudo rediseñado (nombre con #ticket, bandera y teléfono, etiquetas en píldora de color, franja del recordatorio con fecha, cambios de etapa agrupados en una línea desplegable, aviso de las 23 h en píldora).
+- 8 dic 2026 · Maqueta en vivo: embudo con botón Filtros de selección múltiple (Etiqueta, Miembro, Canal; cuenta por columna y contador; se cierra al volver a tocarlo). Embudo en celular rediseñado: etapas en píldoras de color arriba, una etapa a lo ancho que se desliza con el dedo, y «•••» en la tarjeta abre una hoja inferior «Mover a» con las etapas.
