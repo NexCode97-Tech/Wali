@@ -495,3 +495,4 @@
 - 8 dic: maqueta en vivo, Contacto nuevo queda con tres campos (nombre, celular, correo opcional). Sin etapa (entra como Nuevo lead), ciudad, empresa, producto ni asesor (queda asignado a quien lo crea). Decidido con el usuario.
 - 8 dic: maqueta en vivo, Contacto nuevo con Nombre y Apellido separados (se unen al guardar), modal de 600 px en dos columnas.
 - 8 dic: maqueta en vivo, animación de «Contacto agregado» (círculo verde que se dibuja con el chulo) al guardar un contacto; el celular solo acepta números y abre el teclado numérico.
+- 8 dic: maqueta en vivo, Exportar abre opciones (seleccionados, esta vista o todos; Excel o CSV; incluir conversaciones) con animación de descarga lista. Pies de todos los diálogos con los mismos botones (Cancelar gris, acción principal ancha, 44 px). Zona de archivo de Importar con el estilo común.
