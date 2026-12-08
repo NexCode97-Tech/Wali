@@ -555,3 +555,4 @@
 - v83 · Contactos: filtro «Segmento» (desplegable con los segmentos guardados, su conteo y «+ Nuevo segmento») junto a Etapa, Miembro y Canal. Arregla que los segmentos no tenían entrada en la lista (77-contactos-lista.js).
 - v84 · Celular: las hojas inferiores (Filtros y todas las de mvHoja) suben deslizándose desde abajo y bajan al cerrarse. La capa de motion de la maqueta les ponía «crecer» (se excluye .mv-hoja); el cierre se anima en 81-movil.js.
 - v85 · Nueva difusión: el botón Atrás alineado con el título (78-difusiones.js). Celular: toda ventana (.ov > .dlg) sale como hoja inferior que sube y baja al cerrarse, igual que Filtros (81-movil.js, cerrarDialogo en 10-nucleo.js).
+- v86 · Nueva difusión › Qué mensaje: tarjetas de plantilla en el estilo nuevo (gris claro, la elegida en blanco con chulito verde, categoría en píldora neutra, variables resaltadas); «Ir a Plantillas» con el mismo botón que «Cambiar» (medidos iguales).
