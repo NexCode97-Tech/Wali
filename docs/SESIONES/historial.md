@@ -508,3 +508,4 @@
 - 8 dic 2026 · Maqueta en vivo: tarjetas de contacto en celular con el miembro alineado a la derecha y la fecha junto a los «…» arriba.
 - 8 dic 2026 · Auditoría de diseño (impeccable) de Contactos en los tres equipos y arreglos en la maqueta: gris secundario con contraste suficiente, botones y pestañas a 42 px, «…» del celular y paginación con área de toque de 44 px, avatares un tono más oscuros. Aviso automático para cargar las skills en cada mensaje (hook recordar-skills.py, guardado en NexCode97/claude).
 - 8 dic 2026 · Maqueta en vivo: embudo rediseñado. Cada columna con el color de su etapa; tarjetas con etiqueta en píldora (+N si hay más), número de ticket, mensajes por responder, recordatorio con fecha y avatar del asesor. Datos de demostración con etiquetas y recordatorios.
+- 8 dic 2026 · Maqueta en vivo: bandera del país junto al teléfono en las tarjetas del embudo (la misma del selector de país).
