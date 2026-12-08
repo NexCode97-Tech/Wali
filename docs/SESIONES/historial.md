@@ -522,3 +522,4 @@
 - 8 dic 2026 · Maqueta Wali en vivo · Hoja de Filtros del embudo en celular: sube desde el borde inferior al abrir y baja deslizando al cerrar (botón o fondo), con el fondo oscuro que aparece y se desvanece; sin barra de scroll visible.
 - 8 dic 2026 · Maqueta Wali en vivo · Embudo en escritorio: Etapa, Etiqueta, Miembro y Canal como botones sueltos junto a la búsqueda (cada uno con su menú de selección múltiple, «N seleccionados» y «Quitar filtros»); tablet y celular siguen con el botón Filtros. Chat del embudo con el fondo liso de la Bandeja (sin el papel tapiz) y respetando la isla del celular.
 - 8 dic 2026 · Maqueta Wali en vivo · Embudo: la barra de búsqueda se estira hasta llenar la fila con los filtros, en los tres equipos.
+- 8 dic 2026 · Maqueta Wali en vivo · Banderas: las 252 de flagcdn van incrustadas en la maqueta (el visor bloquea flagcdn y solo cargaba Colombia). En producción siguen saliendo de flagcdn, que sí carga.
