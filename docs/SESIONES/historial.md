@@ -557,3 +557,4 @@
 - v85 · Nueva difusión: el botón Atrás alineado con el título (78-difusiones.js). Celular: toda ventana (.ov > .dlg) sale como hoja inferior que sube y baja al cerrarse, igual que Filtros (81-movil.js, cerrarDialogo en 10-nucleo.js).
 - v86 · Nueva difusión › Qué mensaje: tarjetas de plantilla en el estilo nuevo (gris claro, la elegida en blanco con chulito verde, categoría en píldora neutra, variables resaltadas); «Ir a Plantillas» con el mismo botón que «Cambiar» (medidos iguales).
 - v87 · Nueva difusión › Cuándo: Día con calendario y Hora con casillas por franja (mañana, tarde, noche), los mismos componentes de Recordatorios (rcp-*). Solo deja elegir días y horas que permite la Ley 2300; en celular salen como hoja inferior. Capa cal.js/cal.css.
+- v88 · Botones de la cabecera de cada página iguales al de Contactos (42 px, esquinas de 14, letra 13): Nueva difusión, Nueva plantilla y Crear agente. Medidos en las cuatro páginas.
