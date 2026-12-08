@@ -302,7 +302,7 @@ const crmDatos = (() => {
     }
     baseConv.set(c.id, b);
     // Sin los mensajes completos cargados, el último que manda el servidor sirve de vista previa.
-    if (!c._cargada) c.msgs = [...r.msgs, ...c.msgs.filter(m => !m._id && !m.d)];
+    if (!c._cargada) c.msgs = separar([...r.msgs, ...c.msgs.filter(m => !m._id && !m.d)]);
     quitarDeSueltos(c.contactoId);
     return c;
   }
@@ -340,7 +340,7 @@ const crmDatos = (() => {
     if (i >= 0) { c.msgs[i] = m; return; }
     if (c._cargada) { c.msgs.push(m); return; }
     if (m.prog) return;
-    c.msgs = [...c.msgs.filter(x => x._id && !x.prog).slice(-4), m, ...c.msgs.filter(x => !x._id && !x.d)];
+    c.msgs = separar([...c.msgs.filter(x => x._id && !x.prog).slice(-4), m, ...c.msgs.filter(x => !x._id && !x.d)]);
   }
 
   /* ── Carga inicial y resincronización ── */
@@ -452,7 +452,8 @@ const crmDatos = (() => {
       c._hayMas = viejos.length ? !!c._hayMas : !Array.isArray(r) && !!(r && r.hayMas);
       c._yaCargo = true;
       c._fijadosViejos = (!Array.isArray(r) && r && Array.isArray(r.fijados) ? r.fijados : []).map(msgLocal);
-      c.msgs = [...viejos, ...srv, ...c.msgs.filter(m => !m._id && !m.d && !(m.cid && cids.has(m.cid)))];
+      // Con sus separadores de día: el panel del embudo pinta c.msgs tal cual, sin pasar por chat() (8-dic).
+      c.msgs = separar([...viejos, ...srv, ...c.msgs.filter(m => !m._id && !m.d && !(m.cid && cids.has(m.cid)))]);
       c._cargada = true; c._parcial = false;
       baseProg.set(c.id, new Set(srv.filter(m => m.prog && m._id).map(m => m._id)));
       repintarPronto();
@@ -829,7 +830,7 @@ const crmDatos = (() => {
   async function conversacionNueva(cuerpo){ const r = await crmApi('POST', '/crm/conversaciones', cuerpo); const c = mezclarConv(r); c._cargada = false; return c; }
   async function unirConv(principal, otra){
     const r = await crmApi('POST', `/crm/conversaciones/${principal.id}/unir`, {otraId: otra.id});
-    quitarConv(otra.id); const c = mezclarConv(r); if (c) { c._cargada = false; c.msgs = (r.msgs || []).map(msgLocal); } return c;
+    quitarConv(otra.id); const c = mezclarConv(r); if (c) { c._cargada = false; c.msgs = separar((r.msgs || []).map(msgLocal)); } return c;
   }
   async function borrarDatos(c){
     await crmApi('DELETE', `/crm/conversaciones/${c.id}?datos=1`);
