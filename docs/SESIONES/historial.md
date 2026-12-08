@@ -516,3 +516,4 @@
 - 8 dic 2026 · Maqueta Wali en vivo · Embudo sin el subtítulo «Arrastra una conversación…» en ningún equipo.
 - 8 dic 2026 · Maqueta Wali en vivo · Embudo: filtro por Etapa (selección múltiple) dentro de Filtros; en celular sin píldoras de etapas y Filtros abre hoja inferior con «Ver resultados»; en escritorio búsqueda y Filtros a la izquierda y el conteo a la derecha.
 - 8 dic 2026 · Maqueta Wali en vivo · Embudo: la píldora del conteo queda de 42 px, igual que la búsqueda y Filtros, alineada en la misma fila.
+- 8 dic 2026 · Maqueta Wali en vivo · Embudo en celular: etapas una debajo de otra, cada una con sus tarjetas en carrusel horizontal y aviso cuando está vacía; el conteo queda como «#3» del mismo alto que la búsqueda.
