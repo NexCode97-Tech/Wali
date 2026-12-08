@@ -549,3 +549,4 @@
 - v77 · Plantillas: botón «Variables» con catálogo de 23 variables, buscador e inserción en el cursor. Nueva difusión: nota «Ir a Plantillas» y resumen de personas y costo al lado del filtro.
 - v78 · Nueva difusión: etapas y segmentos con selección múltiple y mezclados (sin repetir personas), fichas con X para quitar. Difusiones: buscador a la izquierda de las pestañas.
 - v79 · Difusiones: el buscador usa el mismo componente que Contactos (label.search), medido igual.
+- v80 · Nueva difusión: filtro y contador de personas en la misma fila (escritorio, tablet y celular); el costo pasa junto a Siguiente.
