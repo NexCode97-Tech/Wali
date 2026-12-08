@@ -485,3 +485,4 @@
 - 8 dic: maqueta en vivo, en celular fondo blanco sólido sin el fondo líquido de escritorio; tablet queda igual.
 - 8 dic: maqueta en vivo, tarjetas de clientes en celular con el mismo margen a los dos lados (16 px).
 - 8 dic: maqueta en vivo, círculos de pasos hechos en Primeros pasos en verde (#16a34a) en vez de negro.
+- 8 dic: maqueta en vivo, filtros de Contactos con punto de color por etapa y etiqueta, ícono por canal e iniciales por miembro.
