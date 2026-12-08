@@ -34,7 +34,7 @@
   /* Cajón: la misma barra, de 300 px, con esquinas derechas de 16 px y sombra, sobre el velo. La marca con la X queda
      arriba y tu cuenta abajo; lo del medio se desliza si no cabe. Con line-height normal, como la maqueta: cada opción
      mide 36 px y no 36,25. */
-  .app.cj-abierto > .nav{display:flex;position:fixed;top:0;bottom:0;left:0;z-index:62;width:300px;padding:14px 12px;gap:16px;overflow:hidden;border-right:0;border-radius:0 16px 16px 0;background:#fff;box-shadow:12px 0 40px -16px rgba(15,23,42,.45);line-height:normal;animation:cj-entra .2s ease-out}
+  .app.cj-abierto > .nav{display:flex;position:fixed;top:0;bottom:0;left:0;z-index:62;width:300px;padding:14px 12px;gap:16px;overflow:hidden;border-right:0;border-radius:0 16px 16px 0;background:#fff;box-shadow:12px 0 40px -16px rgba(15,23,42,.45);line-height:normal;animation:cj-entra .42s cubic-bezier(.32,.72,0,1)}
   .app.cj-abierto > .nav > .brand{flex:none;padding:2px 4px 2px 8px}
   .app.cj-abierto .cj-medio{display:flex;flex-direction:column;gap:16px;flex:1 1 auto;min-height:0;margin:0 -12px;padding:0 12px;overflow-y:auto;overscroll-behavior:contain}
   .app.cj-abierto > .nav > .me{flex:none;margin-top:0}
@@ -58,13 +58,18 @@
   #principal button > .cj-ic,#nuevo > .cj-ic{display:block}
   .app.cj-abierto > .nav li.bl-sub button{padding:7px 10px 7px 28px}
   .app.cj-abierto > .nav li.bl-sub button:not([aria-current="true"]){color:#374151}
-  .cj-velo{position:fixed;inset:0;z-index:61;background:rgba(15,23,42,.28);touch-action:none;animation:cj-aparece .2s ease-out}
+  .cj-velo{position:fixed;inset:0;z-index:61;background:rgba(15,23,42,.28);touch-action:none;animation:cj-aparece .3s ease-out}
   html.cj-bloqueo,html.cj-bloqueo body{overflow:hidden}
   html.cj-bloqueo .toast{z-index:64}
 }
 @keyframes cj-entra{from{transform:translateX(-100%)}}
 @keyframes cj-aparece{from{opacity:0}}
-@media (prefers-reduced-motion:reduce){.app.cj-abierto > .nav,.cj-velo{animation:none}}
+/* Al cerrar sale por donde entró (8-dic): la clase cj-sale la pone cerrar() mientras dura la salida. */
+@keyframes cj-sale{to{transform:translateX(-100%)}}
+@keyframes cj-desaparece{to{opacity:0}}
+.app.cj-abierto.cj-sale > .nav{animation:cj-sale .3s cubic-bezier(.32,.72,0,1) forwards;pointer-events:none}
+.app.cj-sale ~ .cj-velo,.cj-velo.cj-sale{animation:cj-desaparece .3s ease-in forwards;pointer-events:none}
+@media (prefers-reduced-motion:reduce){.app.cj-abierto > .nav,.cj-velo,.app.cj-abierto.cj-sale > .nav,.cj-velo.cj-sale{animation:none}}
 /* Celular: la app ocupa todo el marco, como el teléfono de las maquetas (sin el margen gris ni el borde de escritorio). */
 @media (max-width:759.98px){
   body{padding:0}
@@ -205,9 +210,12 @@
   // Mientras el cajón está abierto, lo de atrás (lista, chat, panel y páginas) queda inerte: ni el foco ni el lector de
   // pantalla llegan ahí.
   let inertes = [];
+  let saliendo = 0;
   function abrir(b){
     if (abierto || !ANGOSTO.matches) return;
     abierto = true; quien = b || null;
+    // Si todavía estaba saliendo, se corta la salida y vuelve a entrar.
+    if (saliendo) { clearTimeout(saliendo); saliendo = 0; app.classList.remove('cj-abierto', 'cj-sale'); velo.classList.remove('cj-sale'); void app.offsetWidth; }
     app.classList.add('cj-abierto'); document.documentElement.classList.add('cj-bloqueo'); velo.hidden = false;
     nav.setAttribute('role', 'dialog'); nav.setAttribute('aria-modal', 'true');
     inertes = [...app.children].filter(x => x !== nav && !x.inert); inertes.forEach(x => { x.inert = true; });
@@ -217,7 +225,11 @@
     if (!abierto) return;
     cuCerrar(false);
     abierto = false;
-    app.classList.remove('cj-abierto'); document.documentElement.classList.remove('cj-bloqueo'); velo.hidden = true;
+    // La barra y el velo salen deslizando; lo demás (foco, inert) se suelta ya, para que el ☰ responda de una vez.
+    const quitar = () => { clearTimeout(saliendo); saliendo = 0; app.classList.remove('cj-abierto', 'cj-sale'); velo.classList.remove('cj-sale'); velo.hidden = true; };
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) quitar();
+    else { app.classList.add('cj-sale'); velo.classList.add('cj-sale'); saliendo = setTimeout(quitar, 300); }
+    document.documentElement.classList.remove('cj-bloqueo');
     nav.removeAttribute('role'); nav.removeAttribute('aria-modal');
     inertes.forEach(x => { x.inert = false; }); inertes = [];
     marcar();
