@@ -493,3 +493,4 @@
 - 8 dic: maqueta en vivo, Contacto nuevo más ancho (720) y en dos columnas; Etapa como desplegable con puntos de color; sin Asesor ni Producto de interés; selector de país del teléfono ya no se recorta. Botones de cerrar circulares con fondo rojo suave en toda la app.
 - 8 dic: maqueta en vivo, el desplegable de Etapa en Contacto nuevo abre sobre su campo (antes salía arriba a la izquierda porque el campo se ocultaba al abrir).
 - 8 dic: maqueta en vivo, Contacto nuevo queda con tres campos (nombre, celular, correo opcional). Sin etapa (entra como Nuevo lead), ciudad, empresa, producto ni asesor (queda asignado a quien lo crea). Decidido con el usuario.
+- 8 dic: maqueta en vivo, Contacto nuevo con Nombre y Apellido separados (se unen al guardar), modal de 600 px en dos columnas.
