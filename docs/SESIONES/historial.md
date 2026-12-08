@@ -533,3 +533,4 @@
 - 8 dic 2026 · Maqueta v62, Embudo «Agregar etapa»: cerrado va en la mitad de la columna y más grande; abierto, la columna toma el color elegido en vivo (punto y fondo), paleta en rejilla con ✓ en el elegido, color personalizado con selector propio (cuadro de saturación y brillo, barra de tono y código hex) y «Crear etapa» apagado hasta escribir el nombre.
 - 8 dic 2026 · Maqueta v63: se quitó el filtro «Etapa» del Embudo (botón de escritorio y hoja de filtros de celular y tablet).
 - 8 dic 2026 · Maqueta v64: la columna «Etapa nueva» ya no se encoge mientras se arrastra el color (heredaba el «presionar» de los botones).
+- 8 dic 2026 · Maqueta v65: «Etapa nueva» sin colores por defecto (solo «Tus colores», los que esa persona ya eligió, guardados en su navegador; sin ninguno abre el selector), círculos más juntos (8 px); el aro de la foto en la ficha del contacto toma el color de su etapa.
