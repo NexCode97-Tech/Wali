@@ -538,3 +538,4 @@
 - 8 dic 2026 · Regla del usuario: la sección que se llamaba «Embudo» ahora se llama «Etapas». En código sigue siendo st.pagina='embudo' y los archivos *embudo*; en textos, conversación y documentos se dice «Etapas».
 - 8 dic 2026 · Maqueta v67: en Ajustes › Etapas los puntos de color van como aro (centro blanco), igual que en el tablero de Etapas.
 - 8 dic 2026 · Maqueta v68: «Agregar etapa» ya no aparece de golpe: el formulario entra en cascada (subida y aparición, 260 ms) y el selector de color se despliega y se recoge animado; respeta prefers-reduced-motion.
+- 8 dic 2026 · Wali en vivo v69: Difusiones rediseñada en la maqueta (6 difusiones y 3 plantillas de demostración, tarjetas en tablet y celular, indicador de pestañas que se desliza, progreso en vivo, menú con salida animada, botón flotante en celular, estado vacío y «Por etapa» en vez de «Etapas del embudo»).
