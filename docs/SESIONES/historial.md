@@ -500,3 +500,4 @@
 - 8 dic: maqueta en vivo, todos los modales centrados vertical y horizontalmente (se quitó el arranque arriba); Contacto nuevo sin el espacio vacío bajo los campos.
 - 8 dic: maqueta en vivo, Exportar centrado con margen parejo (24 px mínimo) y scroll interno cuando no cabe. Regla nueva: modales siempre centrados.
 - 8 dic: maqueta en vivo, en tablet los filtros de Contactos van en un solo botón «Filtros» con todas las secciones (etapa, miembro, canal, etiqueta, origen), contador de filtros activos y «Quitar filtros».
+- 8 dic: maqueta en vivo, en tablet el botón Filtros de Contactos queda a la derecha, junto a Columnas.
