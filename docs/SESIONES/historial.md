@@ -547,3 +547,4 @@
 - 8 dic 2026 · Wali en vivo v75: en «A quién» se quitó la cápsula Por etapa / Un segmento; un solo desplegable trae Etapas (varias, con casilla) y Segmentos (uno, con círculo). Marcar una etapa estando en un segmento vuelve a «por etapa». Los segmentos se mantienen en Wali (el usuario lo aclaró).
 - v76 · Nueva difusión: rótulo «Filtrar por etapa o segmento» sobre el desplegable de «A quién».
 - v77 · Plantillas: botón «Variables» con catálogo de 23 variables, buscador e inserción en el cursor. Nueva difusión: nota «Ir a Plantillas» y resumen de personas y costo al lado del filtro.
+- v78 · Nueva difusión: etapas y segmentos con selección múltiple y mezclados (sin repetir personas), fichas con X para quitar. Difusiones: buscador a la izquierda de las pestañas.
