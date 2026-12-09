@@ -589,3 +589,4 @@
 - 9 dic 2026 · v115: «Reiniciar» pasa debajo del celular de prueba, centrado.
 - 9 dic 2026 · v116: el aviso «Aprendió respuestas nuevas» sale de la lista de agentes y pasa a la pestaña Mejorar de cada agente; en la lista queda la etiqueta «10 por aprobar».
 - 9 dic 2026 · v117: Whop en la maqueta, paso 1. Tarjeta conectada en Integraciones (con datos de demostración para que la página cargue) y, en el chat, «Mis enlaces de pago» con productos de Whop y el botón «Sacar mi enlace» que crea el enlace del asesor y lo deja en el mensaje. Pendiente: avisos de pago en Etapas y plan en la ficha.
+- 9 dic 2026 · v118: en Ajustes, «Flujos» pasa a «Conversación automática» (ícono de chat) y «Reglas automáticas» se queda con ícono propio; las dos con descripción de lo que hacen. Solo en la maqueta.
