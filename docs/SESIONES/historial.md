@@ -571,3 +571,4 @@
 - 8 dic 2026 · Maqueta v99: en Informes, las columnas de hora de llegada y las fichas por línea llenan el alto de su tarjeta y quedan pegadas abajo.
 - 9 dic 2026 · Maqueta v100: Equipo en vivo rediseñado (cifras en la franja de Informes, tabla con banda gris, iniciales con punto de estado, estado en píldora, sin responder alto en rojo, filas que entran una vez; en celular, lista en caja con las cifras de cada persona). Datos de muestra en Equipo en vivo y en Informes › Encuestas (solo maqueta).
 - 9 dic 2026 · Maqueta v101: en Informes › Encuestas, «Atención por estrellas» pasa a columnas verticales de 1 a 5 que llenan la tarjeta.
+- v102 maqueta: resumen de Informes en celular con tarjetas blancas sobre la cápsula gris; iniciales de avatares (menú, Informes, Equipo en vivo) con el color de cada persona y texto blanco, como en Contactos.
