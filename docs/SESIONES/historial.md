@@ -586,3 +586,4 @@
 - 9 dic 2026 · Maqueta v112: formulario de habilidad nueva reajustado (nombre y cuándo lado a lado, «Al terminar» en tres columnas, Borrar en rojo y Listo a la derecha).
 - 9 dic 2026 · v113 de la maqueta: «Crear agente» abre el mismo editor de 6 pestañas que Editar, con un agente en blanco.
 - 9 dic 2026 · v114: la fila de pestañas del editor de agentes ocupa el mismo ancho que la tarjeta (crear y editar).
+- 9 dic 2026 · v115: «Reiniciar» pasa debajo del celular de prueba, centrado.
