@@ -574,3 +574,4 @@
 - v102 maqueta: resumen de Informes en celular con tarjetas blancas sobre la cápsula gris; iniciales de avatares (menú, Informes, Equipo en vivo) con el color de cada persona y texto blanco, como en Contactos.
 - v103 maqueta: Informes y Equipo en vivo usan el avatar real de la plataforma (.av con colorPersona y fotoAv; «Sin asignar» como en el selector de asesor). El texto oscuro del avatar del menú venía de una regla de la capa glass de la maqueta; se excluyó .av.
 - v104 maqueta: Equipo en vivo con los mismos colores de avatar que Informes (los asesores de demostración ya no traen ids inventados que cambiaban el color).
+- v105 maqueta: Equipo en vivo con búsqueda de asesor y pestañas por estado con número (piezas de Contactos); en celular, búsqueda y filtro en una fila. Lista de revisión de rediseño guardada en memoria.
