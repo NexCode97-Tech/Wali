@@ -183,8 +183,37 @@ GET /conversaciones?limite=100&amp;cursor=4521</code></pre>
 <tr><td><code>acciones</code></td><td>Lo que puede hacer: <code>datos</code>, <code>equipo</code>, <code>etapa</code>, <code>nota</code>, <code>finalizar</code> (true o false).</td></tr>
 <tr><td><code>recopilar</code></td><td>Los datos que pide: <code>nombre</code>, <code>correo</code> o la clave de un campo del contacto.</td></tr>
 <tr><td><code>consultas</code></td><td>Lo que consulta en tus integraciones conectadas, como <code>gcal.horarios</code>, <code>shopify.pedidos</code> o <code>hotmart.compras</code>.</td></tr>
+<tr><td><code>lineas</code>, <code>cuentas</code></td><td>Exactamente dónde atiende. <code>lineas</code>: ids de <code>GET /lineas</code>. <code>cuentas</code>: ids de <code>GET /agentes/cuentas</code> (Instagram, Messenger, Telegram, TikTok y correo). Marcan su canal solos.</td></tr>
 <tr><td><code>encendido</code></td><td>Para encenderlo, el espacio necesita un canal conectado y el agente, un canal en <code>canales</code>.</td></tr></table>
-<p>Los documentos de conocimiento se suben en el CRM, en la pestaña Conocimiento del agente.</p>
+<h3>Habilidades</h3>
+<p>Procesos para casos concretos, hasta 10 por agente. El agente solo usa las que estén encendidas y tengan nombre, cuándo y pasos.</p>
+<div class="ruta"><span class="m">GET</span><code>/agentes/:id/habilidades</code><span class="tag lec">Lectura</span></div>
+<div class="ruta"><span class="m post">POST</span><code>/agentes/:id/habilidades</code><span class="tag">Acciones</span></div>
+<div class="ruta"><span class="m patch">PATCH</span><code>/agentes/:id/habilidades/:habilidad</code><span class="tag">Acciones</span></div>
+<div class="ruta"><span class="m del">DELETE</span><code>/agentes/:id/habilidades/:habilidad</code><span class="tag">Acciones</span></div>
+<table><tr><th>Campo</th><th>Qué es</th></tr>
+<tr><td><code>nombre</code>, <code>cuando</code>, <code>pasos</code></td><td>Cómo se llama, en qué caso la usa y qué hace, paso a paso.</td></tr>
+<tr><td><code>equipo</code>, <code>etiqueta</code>, <code>etapa</code></td><td>Lo que hace al terminar: pasar a ese equipo, poner la etiqueta y mover a la etapa. Tienen que existir en el espacio. <code>null</code> lo quita.</td></tr>
+<tr><td><code>encendida</code></td><td>true o false.</td></tr></table>
+
+<h3>Conocimiento</h3>
+<p>Lo que el agente consulta para responder. Agrega respuestas (pregunta y respuesta) y documentos en texto a su base propia. Lee hasta 200.000 caracteres en total. Los PDF y los sitios web se suben en el CRM, en la pestaña Conocimiento.</p>
+<div class="ruta"><span class="m">GET</span><code>/agentes/:id/conocimiento</code><span class="tag lec">Lectura</span></div>
+<div class="ruta"><span class="m post">POST</span><code>/agentes/:id/conocimiento/respuestas</code><span class="tag">Acciones</span></div>
+<div class="ruta"><span class="m post">POST</span><code>/agentes/:id/conocimiento/documentos</code><span class="tag">Acciones</span></div>
+<div class="ruta"><span class="m del">DELETE</span><code>/agentes/:id/conocimiento/respuestas/:id</code><span class="tag">Acciones</span></div>
+<div class="ruta"><span class="m del">DELETE</span><code>/agentes/:id/conocimiento/documentos/:id</code><span class="tag">Acciones</span></div>
+<p>Respuestas: <code>{ "pregunta": "…", "respuesta": "…" }</code>. Documentos: <code>{ "nombre": "Precios 2027", "texto": "…" }</code>. Para borrar, usa el <code>id</code> que da <code>GET /conocimiento</code>.</p>
+
+<h3>Lo que no supo responder</h3>
+<p>Las preguntas que no encontró en su base y por las que pasó a un asesor. Al responder una, queda en su base y la usa desde el siguiente mensaje.</p>
+<div class="ruta"><span class="m">GET</span><code>/agentes/:id/mejorar</code><span class="tag lec">Lectura</span></div>
+<div class="ruta"><span class="m post">POST</span><code>/agentes/:id/mejorar/:pregunta/responder</code><span class="tag">Acciones</span></div>
+<div class="ruta"><span class="m del">DELETE</span><code>/agentes/:id/mejorar/:pregunta</code><span class="tag">Acciones</span></div>
+
+<h3>Probar</h3>
+<p>Escríbele como si fueras un cliente y recibe lo que contestaría, sin que llegue a nadie. Manda <code>mensaje</code> o la conversación completa en <code>historial</code> (<code>[{ "rol": "cliente", "texto": "…" }]</code>). Cuenta en el tope diario de pruebas del CRM y en un límite de 10 por minuto por clave.</p>
+<div class="ruta"><span class="m post">POST</span><code>/agentes/:id/probar</code><span class="tag">Acciones</span></div>
 <pre><code>curl -X POST https://walicrm.com/crm/api/v1/agentes \
   -H "Authorization: Bearer wali_live_TU_CLAVE" -H "Content-Type: application/json" \
   -d '{ "plantilla": "ventas", "nombre": "Sofía", "canales": ["wa", "ig"],

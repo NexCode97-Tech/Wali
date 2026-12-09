@@ -281,7 +281,7 @@ router.patch('/contactos/:id', asyncHandler(async (req: Request, res: Response) 
 const encenderSchema = z.object({ encendido: z.boolean() })
 
 /** Guarda un ajuste con el controlador de la pantalla, a partir de la versión que se leyó. */
-async function guardarComoPantalla(req: Request, clave: 'flujos' | 'agentes' | 'cfg' | 'etapas' | 'etiquetas' | 'reglas', valor: unknown, base: Date | null) {
+async function guardarComoPantalla(req: Request, clave: 'flujos' | 'agentes' | 'cfg' | 'etapas' | 'etiquetas' | 'reglas' | 'kb', valor: unknown, base: Date | null) {
   const r = Object.assign(Object.create(Object.getPrototypeOf(req)), req, { params: { clave }, body: { valor, base: base ? base.toISOString() : null }, query: {} }) as Request
   let estado = 200
   const res = { statusCode: 200, status(c: number) { estado = c; return this }, json() { return this }, send() { return this }, setHeader() { return this } }
@@ -465,10 +465,14 @@ const agenteCampos = {
   recopilar: z.array(z.string().regex(/^[\w]{1,40}$/, 'Cada dato de «recopilar» va como nombre, correo o la clave de un campo.')).max(20),
   silencioso: z.boolean(),
   consultas: z.array(z.string().min(1).max(60)).max(10),
+  lineas: z.array(z.string().min(1).max(60)).max(50),
+  cuentas: z.array(z.string().min(1).max(60)).max(50),
 }
 const opcional = <T extends Record<string, z.ZodTypeAny>>(o: T) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.optional()])) as { [K in keyof T]: z.ZodOptional<T[K]> }
 const agenteNuevoSchema = z.object({ plantilla: z.enum(['recep', 'ventas', 'soporte', 'cero']), encendido: z.boolean().optional(), ...opcional(agenteCampos) }).strict()
 const agenteCambioSchema = z.object({ encendido: z.boolean().optional(), ...opcional(agenteCampos) }).strict()
+const CANAL_DE_TIPO: Record<string, string> = { instagram: 'ig', messenger: 'fb', telegram: 'tg', tiktok: 'tt', correo: 'mail' }
+const habilidadDe = (h: Json) => ({ id: String(h.id ?? ''), nombre: String(h.n ?? ''), encendida: h.on !== false, cuando: String(h.cuando ?? ''), pasos: String(h.pasos ?? ''), equipo: String(h.equipo ?? '') || null, etiqueta: String(h.etiqueta ?? '') || null, etapa: String(h.etapa ?? '') || null })
 const C_AG_INV = invertir(CUANDO_AGENTE), L_INV = invertir(LARGO)
 const agenteCompleto = (a: Json) => ({
   ...agenteDe(a), plantilla: String(a.tpl ?? 'cero'), presentacion: String(a.presenta ?? ''), queHace: String(a.que ?? ''), tono: String(a.tono ?? ''),
@@ -478,6 +482,8 @@ const agenteCompleto = (a: Json) => ({
   acciones: obj(a.acc), pasaAPersona: obj(a.pasa), mensajesAntesDePasar: Number(a.nMsj) || 6, recopilar: Array.isArray(a.recopilar) ? a.recopilar : ['nombre'],
   silencioso: a.silencioso === true, consultas: Array.isArray(a.consultas) ? a.consultas : [],
   conocimiento: (Array.isArray(a.kb) ? a.kb : []).length,
+  lineas: Array.isArray(a.lineas) ? a.lineas.map(String) : [], cuentas: Array.isArray(a.cuentas) ? a.cuentas.map(String) : [],
+  habilidades: (Array.isArray(a.habilidades) ? a.habilidades : []).map(obj).map(habilidadDe),
 })
 async function aplicarAgente(a: Json, d: Partial<z.infer<typeof agenteCambioSchema>>): Promise<Json> {
   const c = await catalogo()
@@ -506,6 +512,23 @@ async function aplicarAgente(a: Json, d: Partial<z.infer<typeof agenteCambioSche
     if (malas.length) throw new ValidationError(`Estas consultas no existen: ${malas.join(', ')}. Las que hay son: ${CONSULTAS.map(x => x.id).join(', ')}.`)
     n.consultas = [...new Set(d.consultas)]
   }
+  // Líneas de WhatsApp y cuentas de los demás canales, como los interruptores de «Dónde atiende» (agMarcar de 50-agentes.js).
+  if (d.lineas !== undefined) {
+    const hay = (await prisma.crmLinea.findMany({ select: { id: true } })).map(l => l.id)
+    const malas = d.lineas.filter(id => !hay.includes(id))
+    if (malas.length) throw new ValidationError(`Estas líneas no existen en este espacio: ${malas.join(', ')} (GET /lineas).`)
+    const lineas = [...new Set(d.lineas)]
+    n.lineas = lineas
+    n.canales = { ...obj(n.canales), wa: lineas.length > 0 }
+  }
+  if (d.cuentas !== undefined) {
+    const cx = await prisma.crmConexion.findMany({ where: { tipo: { in: Object.keys(CANAL_DE_TIPO) } }, select: { id: true, tipo: true } })
+    const malas = d.cuentas.filter(id => !cx.some(c => c.id === id))
+    if (malas.length) throw new ValidationError(`Estas cuentas no existen en este espacio: ${malas.join(', ')} (GET /agentes/cuentas).`)
+    n.cuentas = [...new Set(d.cuentas)]
+    const marcados = new Set(cx.filter(c => (n.cuentas as string[]).includes(c.id)).map(c => CANAL_DE_TIPO[c.tipo]))
+    n.canales = { ...obj(n.canales), ...Object.fromEntries(Object.values(CANAL_DE_TIPO).map(k => [k, marcados.has(k)])) }
+  }
   if (d.encendido !== undefined) {
     if (d.encendido) {
       // Las mismas condiciones que el botón de encendido de la pantalla.
@@ -524,6 +547,12 @@ async function agentesGuardados() {
 router.get('/agentes', asyncHandler(async (_req: Request, res: Response) => {
   res.json({ data: (await agentesGuardados()).lista.map(agenteDe) })
 }))
+// Cuentas de los canales que no son WhatsApp, para elegir con «cuentas» dónde atiende el agente.
+router.get('/agentes/cuentas', asyncHandler(async (_req: Request, res: Response) => {
+  const cx = await prisma.crmConexion.findMany({ where: { tipo: { in: Object.keys(CANAL_DE_TIPO) } }, select: { id: true, tipo: true, nombre: true, estado: true } })
+  res.json({ data: cx.map(c => ({ id: c.id, canal: CANAL_DE_TIPO[c.tipo], nombre: c.nombre, conectada: c.estado === 'conectada' })) })
+}))
+
 router.get('/agentes/:id', asyncHandler(async (req: Request, res: Response) => {
   const a = (await agentesGuardados()).lista.find(x => String(x.id) === String(req.params.id))
   if (!a) throw new NotFoundError('Ese agente no existe en este espacio.')
@@ -566,6 +595,184 @@ router.delete('/agentes/:id', asyncHandler(async (req: Request, res: Response) =
   await guardarComoPantalla(req, 'agentes', lista.filter(x => x !== a), base)
   auditLog(req, 'DELETE', 'api_agente', String(a.id), { clave: req.apiClave?.id })
   res.json({ data: { id: String(a.id), borrado: true } })
+}))
+
+// ─ El agente por dentro (9-dic, pedido del usuario: «que el agente se pueda manipular en todos los sentidos por la API»):
+// sus habilidades, su base de conocimiento, las cuentas donde atiende, lo que no supo responder y el chat de prueba.
+// Todo se guarda con los mismos objetos que arma el editor de la pantalla (50-agentes.js y 60-kb.js).
+async function agenteO404(id: string) {
+  const g = await agentesGuardados()
+  const a = g.lista.find(x => String(x.id) === String(id))
+  if (!a) throw new NotFoundError('Ese agente no existe en este espacio.')
+  return { ...g, a }
+}
+
+// Habilidades: máximo 10. Equipo, etiqueta y etapa tienen que existir en el espacio.
+const habilidadCampos = {
+  nombre: textoApi('nombre', 80), cuando: textoApi('cuando', 500), pasos: textoApi('pasos', 5000), encendida: z.boolean(),
+  equipo: textoApi('equipo', 120).nullable(), etiqueta: textoApi('etiqueta', 60).nullable(), etapa: textoApi('etapa', 120).nullable(),
+}
+const habilidadNuevaSchema = z.object({ ...habilidadCampos, encendida: habilidadCampos.encendida.optional(), equipo: habilidadCampos.equipo.optional(), etiqueta: habilidadCampos.etiqueta.optional(), etapa: habilidadCampos.etapa.optional() }).strict()
+const habilidadCambioSchema = z.object(opcional(habilidadCampos)).strict()
+async function aplicarHabilidad(h: Json, d: Partial<z.infer<typeof habilidadCambioSchema>>): Promise<Json> {
+  const c = await catalogo()
+  const n: Json = { ...h }
+  if (d.nombre !== undefined) n.n = d.nombre
+  if (d.cuando !== undefined) n.cuando = d.cuando
+  if (d.pasos !== undefined) n.pasos = d.pasos
+  if (d.encendida !== undefined) n.on = d.encendida
+  if (d.equipo !== undefined) { if (d.equipo) exigirEquipo(c, d.equipo); n.equipo = d.equipo ?? '' }
+  if (d.etiqueta !== undefined) { if (d.etiqueta) exigirEtiqueta(c, d.etiqueta); n.etiqueta = d.etiqueta ?? '' }
+  if (d.etapa !== undefined) { if (d.etapa) exigirEtapa(c, d.etapa); n.etapa = d.etapa ?? '' }
+  return n
+}
+const habilidadesDeAgente = (a: Json) => (Array.isArray(a.habilidades) ? a.habilidades : []).map(obj)
+
+router.get('/agentes/:id/habilidades', asyncHandler(async (req: Request, res: Response) => {
+  const { a } = await agenteO404(String(req.params.id))
+  res.json({ data: habilidadesDeAgente(a).map(habilidadDe) })
+}))
+router.post('/agentes/:id/habilidades', asyncHandler(async (req: Request, res: Response) => {
+  const d = habilidadNuevaSchema.parse(req.body)
+  const { lista, base, a } = await agenteO404(String(req.params.id))
+  const hs = habilidadesDeAgente(a)
+  if (hs.length >= 10) throw new ValidationError('Caben máximo 10 habilidades por agente.')
+  const h = await aplicarHabilidad({ id: idNuevo('hb'), on: true, n: '', cuando: '', pasos: '', equipo: '', etiqueta: '', etapa: '' }, d)
+  await guardarComoPantalla(req, 'agentes', lista.map(x => (x === a ? { ...a, habilidades: [...hs, h] } : x)), base)
+  auditLog(req, 'CREATE', 'api_agente_habilidad', String(h.id), { clave: req.apiClave?.id, agente: String(a.id) })
+  res.status(201).json({ data: habilidadDe(h) })
+}))
+router.patch('/agentes/:id/habilidades/:hid', asyncHandler(async (req: Request, res: Response) => {
+  const d = habilidadCambioSchema.parse(req.body)
+  if (!Object.keys(d).length) throw new ValidationError('No mandaste ningún cambio.')
+  const { lista, base, a } = await agenteO404(String(req.params.id))
+  const hs = habilidadesDeAgente(a), h = hs.find(x => String(x.id) === String(req.params.hid))
+  if (!h) throw new NotFoundError('Esa habilidad no existe en este agente.')
+  const nueva = await aplicarHabilidad(h, d)
+  await guardarComoPantalla(req, 'agentes', lista.map(x => (x === a ? { ...a, habilidades: hs.map(y => (y === h ? nueva : y)) } : x)), base)
+  auditLog(req, 'UPDATE', 'api_agente_habilidad', String(h.id), { clave: req.apiClave?.id, agente: String(a.id), campos: Object.keys(d) })
+  res.json({ data: habilidadDe(nueva) })
+}))
+router.delete('/agentes/:id/habilidades/:hid', asyncHandler(async (req: Request, res: Response) => {
+  const { lista, base, a } = await agenteO404(String(req.params.id))
+  const hs = habilidadesDeAgente(a), h = hs.find(x => String(x.id) === String(req.params.hid))
+  if (!h) throw new NotFoundError('Esa habilidad no existe en este agente.')
+  await guardarComoPantalla(req, 'agentes', lista.map(x => (x === a ? { ...a, habilidades: hs.filter(y => y !== h) } : x)), base)
+  auditLog(req, 'DELETE', 'api_agente_habilidad', String(h.id), { clave: req.apiClave?.id, agente: String(a.id) })
+  res.json({ data: { id: String(h.id), borrada: true } })
+}))
+
+// Conocimiento: la colección propia del agente (la primera de a.kb, como kbPropia de 60-kb.js). Las respuestas son los
+// fragmentos (pregunta y respuesta) y los documentos van como texto. El agente lee máximo 200.000 caracteres (MAX_KB).
+const KB_TOPE = 200_000
+const respuestaSchema = z.object({ pregunta: textoApi('pregunta', 300), respuesta: textoApi('respuesta', 5000) }).strict()
+const documentoSchema = z.object({ nombre: textoApi('nombre', 120), texto: textoApi('texto', KB_TOPE) }).strict()
+async function kbGuardada() {
+  const fila = await filaAjuste('kb')
+  return { kb: (Array.isArray(fila?.valor) ? (fila!.valor as unknown[]) : []).map(obj), base: fila?.updatedAt ?? null }
+}
+const largoKb = (k: Json) => [...(Array.isArray(k.frag) ? k.frag : []), ...(Array.isArray(k.webs) ? k.webs : []), ...(Array.isArray(k.docs) ? k.docs : [])].map(obj).reduce((n, x) => n + String(x.x ?? x.texto ?? '').length, 0)
+const coleccionDe = (k: Json) => ({
+  id: String(k.id), nombre: String(k.n ?? ''), caracteres: largoKb(k),
+  respuestas: (Array.isArray(k.frag) ? k.frag : []).map(obj).map((f, i) => ({ id: i, pregunta: String(f.t ?? ''), respuesta: String(f.x ?? '') })),
+  documentos: (Array.isArray(k.docs) ? k.docs : []).map(obj).map((d, i) => ({ id: i, nombre: String(d.n ?? ''), caracteres: String(d.texto ?? '').length, fecha: d.f ?? null })),
+  sitios: (Array.isArray(k.webs) ? k.webs : []).map(obj).map(w => String(w.u ?? '')),
+})
+/** Agrega algo a la colección propia del agente; si no tiene, la crea y la deja primera en su lista. */
+async function agregarAlKb(req: Request, agenteId: string, agregar: (k: Json) => void) {
+  const { lista, base: baseAg, a } = await agenteO404(agenteId)
+  const { kb, base } = await kbGuardada()
+  const ids = (Array.isArray(a.kb) ? a.kb : []).map(String)
+  let k = kb.find(x => String(x.id) === ids[0])
+  const nueva = !k
+  if (!k) k = { id: idNuevo('kb-'), n: String(a.nombre ?? 'Agente'), frag: [], webs: [], docs: [] }
+  const copia: Json = { ...k, frag: [...(Array.isArray(k.frag) ? k.frag : [])], webs: [...(Array.isArray(k.webs) ? k.webs : [])], docs: [...(Array.isArray(k.docs) ? k.docs : [])] }
+  agregar(copia)
+  const otras = ids.slice(nueva ? 0 : 1).map(id => kb.find(x => String(x.id) === id)).filter((x): x is Json => !!x)
+  if ([copia, ...otras].reduce((n, x) => n + largoKb(x), 0) > KB_TOPE) throw new ValidationError(`La base de este agente pasaría los ${KB_TOPE.toLocaleString('es-CO')} caracteres que alcanza a leer. Quita documentos o respuestas largas.`)
+  await guardarComoPantalla(req, 'kb', nueva ? [...kb, copia] : kb.map(x => (x === k ? copia : x)), base)
+  if (nueva) await guardarComoPantalla(req, 'agentes', lista.map(x => (x === a ? { ...a, kb: [String(copia.id), ...ids] } : x)), baseAg)
+  return copia
+}
+router.get('/agentes/:id/conocimiento', asyncHandler(async (req: Request, res: Response) => {
+  const { a } = await agenteO404(String(req.params.id))
+  const { kb } = await kbGuardada()
+  const ids = (Array.isArray(a.kb) ? a.kb : []).map(String)
+  res.json({ data: ids.map(id => kb.find(x => String(x.id) === id)).filter((x): x is Json => !!x).map(coleccionDe) })
+}))
+router.post('/agentes/:id/conocimiento/respuestas', asyncHandler(async (req: Request, res: Response) => {
+  const d = respuestaSchema.parse(req.body)
+  const k = await agregarAlKb(req, String(req.params.id), c => { (c.frag as unknown[]).push({ t: d.pregunta, x: d.respuesta }) })
+  auditLog(req, 'CREATE', 'api_agente_kb', String(k.id), { clave: req.apiClave?.id, agente: String(req.params.id), tipo: 'respuesta' })
+  res.status(201).json({ data: coleccionDe(k) })
+}))
+router.post('/agentes/:id/conocimiento/documentos', asyncHandler(async (req: Request, res: Response) => {
+  const d = documentoSchema.parse(req.body)
+  const k = await agregarAlKb(req, String(req.params.id), c => { (c.docs as unknown[]).push({ n: d.nombre, s: `${Math.ceil(Buffer.byteLength(d.texto) / 1024)} KB`, f: new Date().toISOString(), url: '', texto: d.texto, paginas: 0, estado: 'Listo' }) })
+  auditLog(req, 'CREATE', 'api_agente_kb', String(k.id), { clave: req.apiClave?.id, agente: String(req.params.id), tipo: 'documento' })
+  res.status(201).json({ data: coleccionDe(k) })
+}))
+// Borra una respuesta o un documento de la colección propia, por su posición (el id que da GET /conocimiento).
+router.delete('/agentes/:id/conocimiento/:tipo/:pos', asyncHandler(async (req: Request, res: Response) => {
+  const campo = req.params.tipo === 'respuestas' ? 'frag' : req.params.tipo === 'documentos' ? 'docs' : null
+  if (!campo) throw new NotFoundError('Lo que se borra es «respuestas» o «documentos».')
+  const pos = Number(req.params.pos)
+  const { a } = await agenteO404(String(req.params.id))
+  const { kb, base } = await kbGuardada()
+  const k = kb.find(x => String(x.id) === String((Array.isArray(a.kb) ? a.kb : [])[0]))
+  const items = k && Array.isArray(k[campo]) ? (k[campo] as unknown[]) : []
+  if (!k || !Number.isInteger(pos) || pos < 0 || pos >= items.length) throw new NotFoundError('Eso ya no está en la base del agente. Vuelve a leerla con GET /conocimiento.')
+  const copia: Json = { ...k, [campo]: items.filter((_, i) => i !== pos) }
+  await guardarComoPantalla(req, 'kb', kb.map(x => (x === k ? copia : x)), base)
+  auditLog(req, 'DELETE', 'api_agente_kb', String(k.id), { clave: req.apiClave?.id, agente: String(a.id), tipo: campo, pos })
+  res.json({ data: coleccionDe(copia) })
+}))
+
+// Mejorar: lo que el agente no encontró en su base. Responder lo guarda en su base y lo saca de la lista, como la pantalla.
+const sinRespuestaDe = (x: Json) => ({ id: String(x.id), pregunta: String(x.pregunta ?? ''), veces: Number(x.n) || 1, ultima: x.t ?? null, conversacionId: x.conv ?? null })
+async function pendientesDe(req: Request, agenteId: string): Promise<Json[]> {
+  const l = await llamar(ajustes.mejorarLista as never, req, {}, {})
+  return (Array.isArray(l) ? l : []).map(obj).filter(x => String(x.ag ?? '') === agenteId)
+}
+router.get('/agentes/:id/mejorar', asyncHandler(async (req: Request, res: Response) => {
+  const { a } = await agenteO404(String(req.params.id))
+  res.json({ data: (await pendientesDe(req, String(a.id))).map(sinRespuestaDe) })
+}))
+router.post('/agentes/:id/mejorar/:pid/responder', asyncHandler(async (req: Request, res: Response) => {
+  const { respuesta } = z.object({ respuesta: textoApi('respuesta', 5000) }).strict().parse(req.body)
+  const id = String(req.params.id), x = (await pendientesDe(req, id)).find(y => String(y.id) === String(req.params.pid))
+  if (!x) throw new NotFoundError('Esa pregunta ya no está en la lista de este agente.')
+  // Primero queda en su base; después sale de la lista (si lo segundo falla, la respuesta ya quedó guardada).
+  await agregarAlKb(req, id, c => { (c.frag as unknown[]).push({ t: String(x.pregunta ?? ''), x: respuesta }) })
+  await llamar(ajustes.mejorarQuitar as never, req, { id: String(x.id) }, {})
+  auditLog(req, 'UPDATE', 'api_agente_mejorar', String(x.id), { clave: req.apiClave?.id, agente: id, accion: 'responder' })
+  res.json({ data: { id: String(x.id), respondida: true } })
+}))
+router.delete('/agentes/:id/mejorar/:pid', asyncHandler(async (req: Request, res: Response) => {
+  const id = String(req.params.id), x = (await pendientesDe(req, id)).find(y => String(y.id) === String(req.params.pid))
+  if (!x) throw new NotFoundError('Esa pregunta ya no está en la lista de este agente.')
+  await llamar(ajustes.mejorarQuitar as never, req, { id: String(x.id) }, {})
+  auditLog(req, 'DELETE', 'api_agente_mejorar', String(x.id), { clave: req.apiClave?.id, agente: id })
+  res.json({ data: { id: String(x.id), descartada: true } })
+}))
+
+// Chat de prueba: cada mensaje es una llamada pagada al modelo. Pasa por el mismo controlador de la pantalla (tope
+// diario de pruebas por persona) y además por un límite de 10 por minuto por clave.
+const limitePruebaApi = rateLimit({
+  windowMs: 60_000, max: 10, standardHeaders: true, legacyHeaders: false,
+  keyGenerator: (req: Request) => `prueba:${req.apiClave?.id ?? req.ip ?? 'anon'}`,
+  message: { error: 'Pasaste el límite de 10 pruebas por minuto de esta clave. Espera un momento.' },
+})
+const pruebaSchema = z.object({
+  mensaje: textoApi('mensaje', 4000).optional(),
+  historial: z.array(z.object({ rol: z.enum(['cliente', 'agente']), texto: textoApi('texto', 4000) }).strict()).min(1).max(60).optional(),
+}).strict().refine(d => !!d.mensaje !== !!d.historial, { message: 'Manda «mensaje» (uno solo) o «historial» (la conversación completa), no los dos.' })
+router.post('/agentes/:id/probar', limitePruebaApi, asyncHandler(async (req: Request, res: Response) => {
+  const d = pruebaSchema.parse(req.body)
+  const { a } = await agenteO404(String(req.params.id))
+  const historial = d.historial ?? [{ rol: 'cliente' as const, texto: d.mensaje! }]
+  if (historial[historial.length - 1].rol !== 'cliente') throw new ValidationError('El último mensaje del historial tiene que ser del cliente.')
+  res.json({ data: await llamar(ajustes.probarAgenteRuta as never, req, {}, { agente: a, historial }) })
 }))
 
 // ─ Reglas automáticas («cuando pasa esto, si se cumple esto, haz esto»). Se guardan con los mismos textos que arma el
