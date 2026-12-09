@@ -467,6 +467,9 @@ const agenteCampos = {
   consultas: z.array(z.string().min(1).max(60)).max(10),
   lineas: z.array(z.string().min(1).max(60)).max(50),
   cuentas: z.array(z.string().min(1).max(60)).max(50),
+  ritmo: z.enum(['rapido', 'natural', 'pausado']),
+  escribiendo: z.boolean(),
+  variarFrases: z.boolean(),
 }
 const opcional = <T extends Record<string, z.ZodTypeAny>>(o: T) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, v.optional()])) as { [K in keyof T]: z.ZodOptional<T[K]> }
 const agenteNuevoSchema = z.object({ plantilla: z.enum(['recep', 'ventas', 'soporte', 'cero']), encendido: z.boolean().optional(), ...opcional(agenteCampos) }).strict()
@@ -482,6 +485,7 @@ const agenteCompleto = (a: Json) => ({
   acciones: obj(a.acc), pasaAPersona: obj(a.pasa), mensajesAntesDePasar: Number(a.nMsj) || 6, recopilar: Array.isArray(a.recopilar) ? a.recopilar : ['nombre'],
   silencioso: a.silencioso === true, consultas: Array.isArray(a.consultas) ? a.consultas : [],
   conocimiento: (Array.isArray(a.kb) ? a.kb : []).length,
+  ritmo: ['rapido', 'pausado'].includes(String(a.ritmo)) ? String(a.ritmo) : 'natural', escribiendo: a.escribiendo !== false, variarFrases: a.variar !== false,
   lineas: Array.isArray(a.lineas) ? a.lineas.map(String) : [], cuentas: Array.isArray(a.cuentas) ? a.cuentas.map(String) : [],
   habilidades: (Array.isArray(a.habilidades) ? a.habilidades : []).map(obj).map(habilidadDe),
 })
@@ -507,6 +511,9 @@ async function aplicarAgente(a: Json, d: Partial<z.infer<typeof agenteCambioSche
   if (d.mensajesAntesDePasar !== undefined) n.nMsj = String(d.mensajesAntesDePasar)
   if (d.recopilar !== undefined) n.recopilar = [...new Set(d.recopilar)]
   if (d.silencioso !== undefined) n.silencioso = d.silencioso
+  if (d.ritmo !== undefined) n.ritmo = d.ritmo
+  if (d.escribiendo !== undefined) n.escribiendo = d.escribiendo
+  if (d.variarFrases !== undefined) n.variar = d.variarFrases
   if (d.consultas !== undefined) {
     const malas = d.consultas.filter(id => !CONSULTAS.some(x => x.id === id))
     if (malas.length) throw new ValidationError(`Estas consultas no existen: ${malas.join(', ')}. Las que hay son: ${CONSULTAS.map(x => x.id).join(', ')}.`)

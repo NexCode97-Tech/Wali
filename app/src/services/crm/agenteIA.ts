@@ -13,7 +13,7 @@ import { equipoDeConv } from './equipos'
 import { consultasDe, consultaPorHerramienta, CONSULTAS, HERRAMIENTA_CONSULTA, SISTEMAS, usarConsulta } from './integraciones'
 import { guardarMensaje } from './salientes'
 import { transcribirPendientes } from './transcripciones'
-import { enviarPorWhatsapp } from './whatsapp'
+import { enviarPorWhatsapp, escribiendoEnWhatsapp } from './whatsapp'
 import { repartir } from './reparto'
 import { FICHA_EXTERNA, fichaDeContacto, type FichaExterna } from './fichaExterna'
 import { emitirConv } from './tiempoReal'
@@ -148,7 +148,7 @@ type ConvCompleta = CrmConversacion & { contacto: CrmContacto; linea: { id: stri
 // ─── Pruebas ─────────────────────────────────────────────────────────────────
 
 let clienteIA: Pick<Anthropic, 'messages'> | null = null
-let esperaAgrupar = 2_000
+let esperaAgrupar = 2_500
 let reloj: (() => Date) | null = null
 /** Solo para pruebas: un cliente de Anthropic falso (null vuelve al real). */
 export function fijarClienteAgente(c: Pick<Anthropic, 'messages'> | null) { clienteIA = c }
@@ -769,7 +769,23 @@ async function salir(m: CrmMensaje): Promise<{ estado: string | null; error: str
   }
 }
 
+// ─── Ritmo humano (9-dic) ─────────────────────────────────────────────────────
+// Lo que tarda en contestar, contado desde que empieza el turno (lo que el modelo tardó pensando ya cuenta). Crece con
+// lo largo de lo que el cliente escribió y de la respuesta, con algo de azar para que no sea siempre igual. Nunca pasa
+// de 24 s: «escribiendo…» de WhatsApp dura 25.
+const RITMOS: Record<string, [number, number]> = { rapido: [3_000, 6_000], natural: [6_000, 15_000], pausado: [12_000, 24_000] }
+let sinRitmo = false
+/** Solo para pruebas: contesta sin esperar. */
+export function fijarSinRitmo(v: boolean) { sinRitmo = v }
+export function tiempoDeRespuesta(ritmo: string | undefined, largoEntrada: number, largoRespuesta: number, azar = Math.random()): number {
+  const [min, max] = RITMOS[ritmo ?? ''] ?? RITMOS.natural
+  const peso = Math.min(1, (largoEntrada + largoRespuesta) / 600)
+  const base = min + (max - min) * peso
+  return Math.round(Math.min(24_000, Math.max(min, base * (0.85 + azar * 0.3))))
+}
+
 async function turno(convId: number): Promise<void> {
+  const inicioTurno = Date.now()
   const conv = await cargar(convId)
   if (!conv) return
   let est = leerEstado(conv.extra)
@@ -800,6 +816,9 @@ async function turno(convId: number): Promise<void> {
     await pasarAPersona(convId, est, a, { motivo: 'pasaron más de 24 horas desde el último mensaje del cliente y WhatsApp ya no deja responderle sin una plantilla', nota: notaAutomatica(conv, est, msgs) })
     return
   }
+  // «Escribiendo…» desde que empieza a pensar, para que el cliente sepa que lo están atendiendo.
+  let renovado = 0
+  if (!sinRitmo && a.escribiendo !== false && conv.canal === 'wa') { if (await escribiendoEnWhatsapp(convId)) renovado = Date.now() }
 
   // El motor de IA de la empresa (Claude, Gemini u OpenAI con su clave): el agente es el mismo con cualquiera.
   const cliente = clienteIA ?? (await motorIA())?.cliente ?? null
@@ -960,6 +979,16 @@ async function turno(convId: number): Promise<void> {
   if (d.pasar && a.silencioso && !forzarPaso) {
     await pasarAPersona(convId, est, a, { equipo: d.pasar.equipo, nota: d.pasar.nota, sug: d.pasar.sug, motivo: 'terminó de atenderla' })
     return
+  }
+  // Espera lo que falta para el ritmo del agente, con «escribiendo…» encendido (se renueva antes de los 25 s).
+  if (!sinRitmo) {
+    const largoIn = msgs.filter(m => m.tipo === 'in').slice(est.vistos).reduce((n, m) => n + textoIn(obj(m.datos)).length, 0)
+    const hasta = inicioTurno + tiempoDeRespuesta(a.ritmo, largoIn, texto.length)
+    const verEscribiendo = a.escribiendo !== false && conv.canal === 'wa'
+    while (Date.now() < hasta) {
+      if (verEscribiendo && Date.now() - renovado > 20_000) { await escribiendoEnWhatsapp(convId); renovado = Date.now() }
+      await dormir(Math.min(1_000, hasta - Date.now()))
+    }
   }
   // Justo antes de mandar: si una persona la tomó mientras el modelo pensaba, no sale nada.
   const fresca = await prisma.crmConversacion.findUnique({ where: { id: convId } })
@@ -1150,17 +1179,27 @@ async function avisoFueraDeHorario(convId: number) {
 // el turno espera un momento y contesta todo junto. Si llega otro mientras el
 // modelo responde, al terminar hace otro turno con lo nuevo.
 
-const enCurso = new Map<number, { otra: boolean; p: Promise<void> }>()
+const enCurso = new Map<number, { otra: boolean; ultimo: number; p: Promise<void> }>()
+
+/** Espera a que el cliente deje de escribir (9-dic): un silencio de `esperaAgrupar`, y como mucho cuatro veces eso. */
+async function esperarSilencio(e: { ultimo: number }) {
+  const desde = Date.now(), tope = esperaAgrupar * 4
+  for (;;) {
+    const falta = Math.min(e.ultimo + esperaAgrupar, desde + tope) - Date.now()
+    if (falta <= 0) return
+    await dormir(Math.min(falta, 500))
+  }
+}
 
 function programarTurno(convId: number) {
   const hay = enCurso.get(convId)
-  if (hay) { hay.otra = true; return }
-  const e = { otra: false, p: Promise.resolve() }
+  if (hay) { hay.otra = true; hay.ultimo = Date.now(); return }
+  const e = { otra: false, ultimo: Date.now(), p: Promise.resolve() }
   e.p = (async () => {
     try {
       do {
         e.otra = false
-        await dormir(esperaAgrupar)
+        await esperarSilencio(e)
         try { await turno(convId) } catch (err) {
           if (err instanceof CambioConcurrente) { logger.info(`[CRM agente] ${err.message}`); continue }
           logger.error(`[CRM agente] turno ${convId}: ${(err as Error)?.message ?? err}`)

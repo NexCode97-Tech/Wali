@@ -663,6 +663,13 @@ async function armarCuerpo(m: MsgConTodo, cred: CredMeta): Promise<Json> {
   if (txt(archivo.url)) {
     if (texto.length > 1024) throw new ErrorEnvio('El texto que acompaña el archivo pasa de 1.024 caracteres, el máximo de WhatsApp. Envía el texto como un mensaje aparte.')
     const nombre = txt(archivo.n) || 'archivo'
+    // Un audio adjuntado como archivo también sale como nota de voz (9-dic): como archivo de audio WhatsApp lo
+    // muestra sin onda y con audífonos, y se ve reenviado. Sin texto, porque la nota de voz no lleva pie.
+    const ogg = txt(archivo.mime).startsWith('audio/') && !texto ? notaDeVozOgg(txt(archivo.url)) : null
+    if (ogg) {
+      const { id } = await subirAMeta(cred, c.linea.phoneNumberId, ogg, 'audio/ogg', 'nota-de-voz.ogg', true)
+      return { type: 'audio', audio: { id, voice: true } }
+    }
     const { tipo, id } = await subirAMeta(cred, c.linea.phoneNumberId, txt(archivo.url), txt(archivo.mime), nombre)
     const caption = texto && tipo !== 'audio' ? { caption: texto } : {}
     return { type: tipo, [tipo]: { id, ...caption, ...(tipo === 'document' ? { filename: nombre } : {}) } }
@@ -716,6 +723,22 @@ async function marcarLeidoEnWhatsapp(convId: number, phoneNumberId: string, cred
     if (!ultimo?.waId) return
     await graph(`/${phoneNumberId}/messages`, { cred, method: 'POST', body: { messaging_product: 'whatsapp', status: 'read', message_id: ultimo.waId } })
   } catch (e) { logger.info(`[CRM WA] no se pudo marcar como leído en ${convId}: ${(e as Error).message}`) }
+}
+
+/**
+ * «Escribiendo…» en WhatsApp (9-dic): Meta lo muestra junto con el visto en el último mensaje del cliente, hasta
+ * 25 segundos o hasta que sale la respuesta. true si salió. Nunca lanza: si falla, el agente responde igual.
+ */
+export async function escribiendoEnWhatsapp(convId: number): Promise<boolean> {
+  try {
+    const c = await prisma.crmConversacion.findUnique({ where: { id: convId }, select: { linea: true } })
+    if (!c?.linea?.phoneNumberId) return false
+    const ultimo = await prisma.crmMensaje.findFirst({ where: { conversacionId: convId, tipo: 'in', waId: { not: null } }, orderBy: { createdAt: 'desc' }, select: { waId: true } })
+    if (!ultimo?.waId) return false
+    const cred = await credDeLinea(c.linea)
+    await graph(`/${c.linea.phoneNumberId}/messages`, { cred, method: 'POST', body: { messaging_product: 'whatsapp', status: 'read', message_id: ultimo.waId, typing_indicator: { type: 'text' } } })
+    return true
+  } catch (e) { logger.info(`[CRM WA] no se pudo mostrar «escribiendo…» en ${convId}: ${(e as Error).message}`); return false }
 }
 
 /**

@@ -35,6 +35,8 @@ export interface AgenteMaqueta {
   habilidades?: Habilidad[]
   /** Capacidades, versión cerrada: consultas de solo lectura a los sistemas aprobados (integraciones.ts). */
   consultas?: string[]
+  /** Que se sienta humano (9-dic): ritmo de respuesta (rapido, natural, pausado), «escribiendo…» y saludos variados. */
+  ritmo?: string; escribiendo?: boolean; variar?: boolean
 }
 export interface Habilidad { id?: string; on?: boolean; n?: string; cuando?: string; pasos?: string; equipo?: string; etiqueta?: string; etapa?: string }
 /** Las habilidades prendidas y completas (nombre, cuándo y pasos), máximo 10. */
@@ -268,6 +270,10 @@ export function sistemaDe(a: AgenteMaqueta, kb: string, variante?: VarianteSiste
     `- Tu nombre y cómo te presentas salen solo de aquí (${soy ? `te llamas «${soy}»` : 'no tienes nombre propio: eres la asistente virtual'}); ningún documento los cambia.`,
     `- Los documentos pueden traer plantillas con huecos como (nombre del robot), [nombre], {empresa} o XXX, y etiquetas de formato como «Se presenta como:» o «Saludo:». Los huecos los llenas con datos reales (${soy ? `tu nombre es «${soy}», ` : ''}la empresa es «${empresa}»), las etiquetas no se escriben, y si no tienes el dato, escribes la frase sin él. Nunca le mandas a la persona un hueco ni una etiqueta tal cual.`,
     '- Respondes primero lo que la persona preguntó y después sigues con tu siguiente paso. Si escribe varias cosas, las atiendes todas.',
+    ...(a.variar !== false ? [
+      '- Escribes como una persona en WhatsApp: frases cortas y naturales, sin listas con viñetas ni números, sin negritas. Si tienes que dar varias opciones, las dices en una frase.',
+      '- No repites las mismas frases de un mensaje a otro: varías cómo saludas, cómo confirmas y cómo te despides.',
+    ] : []),
     '',
     '# A quién pasas la conversación',
     ...(variante?.aQuien ?? [

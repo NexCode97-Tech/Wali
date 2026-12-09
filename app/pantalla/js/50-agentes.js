@@ -228,6 +228,10 @@ function editorAgente(a){
         ${fila('Largo de las respuestas', '', ddSel('data-ag-largo', ['Cortas, de 1 a 3 líneas', 'Medianas, hasta 5 líneas'], a.largo))}
         ${fila('Usa emojis con moderación', '', `<button type="button" class="tg" role="switch" data-ag-emo="1" aria-checked="${a.emojis}" aria-label="Emojis"></button>`)}
         ${fila('Si le preguntan si es una persona, dice que es un asistente virtual', 'Suena natural, pero no se hace pasar por humano', '<span class="ag-lock">' + I('lock') + 'Siempre</span>')}</div>
+      <div class="ag-card"><h4>${I('clock')}Que se sienta humano</h4>
+        ${fila('Ritmo para responder', 'Espera a que la persona termine de escribir y contesta con una pausa natural, más larga si el mensaje es largo', ddSel('data-ag-ritmo', [['rapido', 'Rápido, de 3 a 6 segundos'], ['natural', 'Natural, de 6 a 15 segundos'], ['pausado', 'Pausado, de 12 a 24 segundos']], ['rapido', 'pausado'].includes(a.ritmo) ? a.ritmo : 'natural'))}
+        ${fila('Muestra «escribiendo…» y marca como visto', 'Mientras prepara la respuesta, en WhatsApp', `<button type="button" class="tg" role="switch" data-ag-esc="1" aria-checked="${a.escribiendo !== false}" aria-label="Mostrar escribiendo"></button>`)}
+        ${fila('Varía sus frases y no usa listas', 'Escribe como en un chat, sin repetir siempre el mismo saludo', `<button type="button" class="tg" role="switch" data-ag-var="1" aria-checked="${a.variar !== false}" aria-label="Variar frases"></button>`)}</div>
       ${a.tpl === 'recep' ? `<div class="ag-card"><h4>${I('users')}A quién pasa</h4>
         ${fila('Pasa siempre a', 'En cuanto sabe quién es y qué necesita', ddSel('data-ag-dest', EQUIPOS.map(e => [e.n, e.n]), a.destino))}
         <span class="lab">Si parece de otro equipo, lo marca en la nota</span>
@@ -448,6 +452,8 @@ document.getElementById('page').addEventListener('click', e => {
     render(); return; }
   const pa = t.closest('[data-ag-pasa]'); if (pa) { a.pasa[pa.dataset.agPasa] = !a.pasa[pa.dataset.agPasa]; render(); toast(a.pasa[pa.dataset.agPasa] ? 'Activado' : 'Apagado'); return; }
   if (t.closest('[data-ag-emo]')) { a.emojis = !a.emojis; render(); return; }
+  if (t.closest('[data-ag-esc]')) { a.escribiendo = a.escribiendo === false; render(); return; }
+  if (t.closest('[data-ag-var]')) { a.variar = a.variar === false; render(); return; }
   const pe = t.closest('[data-ag-pest]'); if (pe) { st.agPest = pe.dataset.agPest; if (st.agPest === 'mejorar') mejorarCargar(a); render(); return; }
   if (t.closest('[data-hab-nueva]')) { const hs = Array.isArray(a.habilidades) ? a.habilidades : (a.habilidades = []); if (hs.length >= 10) { toast('Caben máximo 10 habilidades'); return; }
     const h = {id:'hb' + Date.now().toString(36), on:true, n:'', cuando:'', pasos:'', equipo:'', etiqueta:'', etapa:''}; hs.push(h); st.habEdit = h.id; render(); setTimeout(() => { const x = document.querySelector(`[data-hab-in="${h.id}|n"]`); if (x) x.focus(); }, 30); return; }
@@ -469,6 +475,7 @@ document.getElementById('page').addEventListener('click', e => {
   if (t.closest('[data-ag-sil]')) { a.silencioso = !a.silencioso; render(); toast(a.silencioso ? 'Traspaso silencioso: pasa sin despedirse' : 'Al pasar se despide de la persona'); return; }
   const dt = t.closest('[data-ag-dato]'); if (dt) { const k = dt.dataset.agDato, l = agRecopilar(a).slice(); const i = l.indexOf(k); if (i >= 0) l.splice(i, 1); else l.push(k); a.recopilar = l; render(); return; }
   const la = t.closest('[data-ag-largo]'); if (la) { a.largo = la.dataset.agLargo; render(); return; }
+  const ri = t.closest('[data-ag-ritmo]'); if (ri) { a.ritmo = ri.dataset.agRitmo; render(); return; }
   const cu = t.closest('[data-ag-cuando]'); if (cu) { a.cuando = cu.dataset.agCuando; render(); return; }
   const eqb = t.closest('[data-ag-eq]'); if (eqb) { const v = eqb.dataset.agEq; a.equipoAg = v ? {equipo:v, sub:null} : null; render(); toast(v ? `Atiende primero lo que entra a ${v}` : 'Atiende todos los equipos'); return; }
   const sbb = t.closest('[data-ag-sub]'); if (sbb) { a.equipoAg = {...(a.equipoAg || {}), sub: sbb.dataset.agSub || null}; render(); return; }
