@@ -569,3 +569,4 @@
 - 8 dic 2026 · Maqueta v97: Informes con datos de muestra (solo maqueta, demo-inf.js). Instagram y Facebook con su color propio en la dona, «Sin asignar» con círculo gris.
 - 8 dic 2026 · Maqueta v98: Plantillas y Difusiones en celular con la barra de Contactos en una sola fila (búsqueda blanca, botón de filtro que abre la hoja de opciones de Contactos y «+» amarillo), título de 21,7 px, precios en varias líneas y la lista de plantillas en caja con borde.
 - 8 dic 2026 · Maqueta v99: en Informes, las columnas de hora de llegada y las fichas por línea llenan el alto de su tarjeta y quedan pegadas abajo.
+- 9 dic 2026 · Maqueta v100: Equipo en vivo rediseñado (cifras en la franja de Informes, tabla con banda gris, iniciales con punto de estado, estado en píldora, sin responder alto en rojo, filas que entran una vez; en celular, lista en caja con las cifras de cada persona). Datos de muestra en Equipo en vivo y en Informes › Encuestas (solo maqueta).
