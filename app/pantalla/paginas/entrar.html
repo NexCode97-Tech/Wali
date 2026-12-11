@@ -947,10 +947,14 @@ async function elegirDestino(){
   document.querySelectorAll('form').forEach(f => { f.inert = true; f.setAttribute('autocomplete', 'off'); });
   const caja = $('elegir'), cos = $('el-costura'), astro = document.querySelector('.der .astro');
   if (astro && cos) cos.appendChild(astro);
-  caja.hidden = false; requestAnimationFrame(() => caja.classList.add('ver'));
-  const p = document.querySelector('[data-elegir="panel"]'); if (p) p.focus({preventScroll: true});
+  // Primero se va el login y llegan los datos; después aparecen las tarjetas ya llenas, sin cruzarse con el formulario.
+  const pedido = api('elegir').catch(() => null);
+  const yaEra = document.body.dataset.inicio === 'elegir';
+  await Promise.all([pedido, new Promise(r => setTimeout(r, yaEra || QUIETO ? 0 : 320))]);
+  const mostrar = () => { caja.hidden = false; requestAnimationFrame(() => caja.classList.add('ver')); const p = document.querySelector('[data-elegir="panel"]'); if (p) p.focus({preventScroll: true}); };
   try {
-    const d = await api('elegir');
+    const d = await pedido;
+    if (!d) throw new Error('sin datos');
     $('el-t').textContent = `Hola, ${d.nombre}. ¿A dónde vas hoy?`;
     if (d.crm.espacio) $('el-crm-t').textContent = `CRM de ${d.crm.espacio}`;
     elPoner('el-crm-v', d.crm.recientes.length
@@ -962,6 +966,7 @@ async function elegirDestino(){
     // Vistazo del panel como la maqueta (7-dic): moneda con bandera y el ingreso en grande sobre la ola amarilla.
     elPoner('el-panel-v', `<span class="el-mrr"><svg class="el-ola" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M100,100 L36,100 C36,84 46,70 62,64 C78,58 84,50 86,36 C88,24 94,16 100,12 Z" fill="#FFD21F"/></svg><span class="el-mrr-cab"><span class="el-moneda"><svg class="el-bandera" viewBox="0 0 20 20" aria-hidden="true"><defs><clipPath id="el-bc"><circle cx="10" cy="10" r="10"/></clipPath></defs><g clip-path="url(#el-bc)"><rect width="20" height="20" fill="#fff"/><rect y="0" width="20" height="1.54" fill="#B22234"/><rect y="3.08" width="20" height="1.54" fill="#B22234"/><rect y="6.16" width="20" height="1.54" fill="#B22234"/><rect y="9.24" width="20" height="1.54" fill="#B22234"/><rect y="12.32" width="20" height="1.54" fill="#B22234"/><rect y="15.4" width="20" height="1.54" fill="#B22234"/><rect y="18.48" width="20" height="1.54" fill="#B22234"/><rect width="9.5" height="10.78" fill="#3C3B6E"/><g fill="#fff"><circle cx="2" cy="2" r=".55"/><circle cx="4.7" cy="2" r=".55"/><circle cx="7.4" cy="2" r=".55"/><circle cx="3.35" cy="4" r=".55"/><circle cx="6.05" cy="4" r=".55"/><circle cx="2" cy="6" r=".55"/><circle cx="4.7" cy="6" r=".55"/><circle cx="7.4" cy="6" r=".55"/><circle cx="3.35" cy="8" r=".55"/><circle cx="6.05" cy="8" r=".55"/></g></g></svg>USD</span><span><small>Ingreso mensual recurrente</small><b>${elUsd(d.panel.mrr)}</b></span>${elDelta(d.panel)}</span></span><span class="el-dato">${Number(d.panel.empresas)} ${d.panel.empresas === 1 ? 'empresa' : 'empresas'} · ${Number(d.panel.soporte)} ${d.panel.soporte === 1 ? 'solicitud' : 'solicitudes'} de soporte</span>`);
   } catch { /* sin vistazo: los dos destinos siguen sirviendo */ }
+  finally { mostrar(); }
 }
 async function irDestino(cual){
   if (!EL || EL.yendo) return; EL.yendo = true;

@@ -91,7 +91,7 @@ router.get('/entrar', asyncHandler(async (req: Request, res: Response) => {
     return res.redirect(BASE + '/' + (q.toString() ? '?' + q : ''))
   }
   const logo = LOGO ? `<img src="${escapar(LOGO)}" alt="">` : ''
-  html(res, leer('paginas/entrar.html').replace('<body>', elegir ? '<body class="eligiendo">' : '<body>').replace('__LOGO__', () => logo).replace(/__MARCA__/g, escapar(MARCA())).replace('/*ENTRAR_INICIO*/', () => `window.ENTRAR = ${enScript({ elegir, intro: conIntro || req.query.elegir === '1', paises: PAISES.map(p => [p.iso, p.nombre, p.indicativo]) })};`))
+  html(res, leer('paginas/entrar.html').replace('<body>', elegir ? '<body class="eligiendo" data-inicio="elegir">' : '<body>').replace('__LOGO__', () => logo).replace(/__MARCA__/g, escapar(MARCA())).replace('/*ENTRAR_INICIO*/', () => `window.ENTRAR = ${enScript({ elegir, intro: conIntro || req.query.elegir === '1', paises: PAISES.map(p => [p.iso, p.nombre, p.indicativo]) })};`))
 }))
 
 /** La persona de la sesión con su espacio, o la redirección al inicio de sesión. */

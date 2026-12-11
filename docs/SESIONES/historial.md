@@ -613,3 +613,4 @@
 - 11 dic 2026 · Al elegir CRM o panel con sesión abierta ya no crece la tarjeta: sale la bienvenida amarilla con la ola desde el botón de la tarjeta elegida.
 - 11 dic 2026 · Push de 176c695 y a85c5af a la rama y a main. Del lienzo «Maquetas Wali» se borraron los 7 tableros ya en producción (selector Mac/iPad/iPhone, login claro Mac/iPad/iPhone e ícono); quedan Login animación y Plataforma. Borrados los artifacts «Ingreso de Wali con el robot» y «Carga de Wali con el robot».
 - 11 dic 2026 · Bienvenida amarilla sin botón «Saltar».
+- 11 dic 2026 · Al iniciar sesión, el login se va primero y las dos tarjetas aparecen después ya llenas (sin el instante con ambos encima).
