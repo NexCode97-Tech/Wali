@@ -623,3 +623,4 @@
 - Al terminar la bienvenida amarilla ya no pasa por gris ni por la carga negra: entrar.html marca `wali-tras-intro`, el marco y la carga del CRM siguen en amarillo y se desvanecen sobre el CRM.
 - El astronauta del asistente (botón flotante, panel y barra lateral) se cambió por la cara del robot Wali.
 - /api/auth/elegir con Cache-Control no-store: la tarjeta del panel podía salir bloqueada con el pase vigente.
+- Intro: el punto naranja del logo se apagaba de golpe (0,12 s) al pasar a la W; ahora se desvanece en 0,6 s. Verificado en producción con la cuenta de NexCode97: tarjetas, panel y llegada al CRM sin parpadeo final.
