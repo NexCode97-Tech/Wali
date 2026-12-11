@@ -636,3 +636,4 @@
 - Ayuda: en el inicio del modal (escritorio) la cabecera vacía ya no ocupa espacio; el saludo sube y la X queda flotando arriba a la derecha.
 - Ayuda: la cabecera muestra el título de la conversación abierta, centrado y cortado con puntos suspensivos si es largo.
 - Ayuda IA: OpenRouter (OPENROUTER_API_KEY, openai/gpt-oss-120b:free) como respaldo de Groq.
+- Prueba del respaldo (Groq forzado a fallar): gemma-4-31b:free daba 429 (saturado); contestó OpenRouter nvidia/nemotron-3-ultra-550b-a55b:free, que queda por defecto. GROQ_MODELO restaurado a openai/gpt-oss-120b.
