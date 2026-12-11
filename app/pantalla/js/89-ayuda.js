@@ -418,6 +418,12 @@
       p = document.getElementById('ay-panel');
       setTimeout(() => { const i = document.getElementById('ay-q'); if (i) i.focus(); }, 60);
     }
+    { // Título de la cabecera: en una conversación, el nombre de esa conversación (11-dic).
+      const tb = p.querySelector('.ay-cab > div > b'), enChat = A.vista === 'chat' && A.items.length;
+      const tt = enChat ? ((A.conv && A.conv.t) || titulo(A.items) || 'Conversación') : 'Ayuda de Wali';
+      if (tb && tb.textContent !== tt) { tb.textContent = tt; tb.title = enChat ? tt : ''; }
+      p.classList.toggle('ay-en-chat', !!enChat);
+    }
     const c = document.getElementById('ay-cuerpo'); c.replaceChildren(); c.insertAdjacentHTML('beforeend', cuerpo());
     // En la conversación, la última pregunta queda arriba y su respuesta debajo.
     const ult = A.vista === 'chat' ? [...c.querySelectorAll('.ay-msj.yo')].pop() : null;

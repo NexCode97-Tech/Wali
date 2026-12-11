@@ -634,3 +634,4 @@
 - Ayuda IA: Gemini queda solo para transcripciones de audio; la ayuda contesta con Groq y, de respaldo, Ollama.
 - Ayuda IA: quitado Ollama (cobra por pregunta). Verificado en producción: «contestó Groq openai/gpt-oss-120b».
 - Ayuda: en el inicio del modal (escritorio) la cabecera vacía ya no ocupa espacio; el saludo sube y la X queda flotando arriba a la derecha.
+- Ayuda: la cabecera muestra el título de la conversación abierta, centrado y cortado con puntos suspensivos si es largo.
