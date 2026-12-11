@@ -16,6 +16,7 @@ import { leerWeb, extraerTexto, TIPOS_DOC, EXT_DOC, MENSAJE_TIPOS } from '../../
 import { probarAgente } from '../../services/crm/agentes'
 import { alcanceDe, alcanceDePersona, alcanceParaFront, entraPorRol, puedeAdministrar, sincronizarMiembros, type Alcance } from '../../services/crm/alcance'
 import { conGenteDeSubequipos, normalizarEquipos, type EquiposNorm, equipoRespaldo, fijarRespaldo } from '../../services/crm/equipos'
+import { conectarWhop, ajustarWhop, soltarWhop, planesWhop, enlaceWhop } from '../../services/crm/whopIntegracion'
 import { conectarShopify, conectarCalendario, conectarHotmart, desconectar, estadoIntegraciones, agendaPropia } from '../../services/crm/integraciones'
 import { invitar, invitarNuevos } from '../../services/crm/invitaciones'
 import { limiteUsuarios, topeUsuariosTexto } from '../../services/crm/plan'
@@ -846,9 +847,25 @@ export async function integracionAgendas(req: Request, res: Response) {
   exigirLider(req, 'conectar Google Calendar')
   return ApiResponse.success(res, await agendaPropia(req.userId ?? ''))
 }
+export async function integracionWhop(req: Request, res: Response) {
+  exigirEscritura(req)
+  exigirLider(req, 'conectar Whop')
+  const b = obj(req.body)
+  if (b.soloAjustes) return ApiResponse.success(res, { integraciones: await ajustarWhop({ etapa: b.etapa }, req.userId ?? null) })
+  return ApiResponse.success(res, { integraciones: await conectarWhop({ clave: b.clave, empresa: b.empresa, etapa: b.etapa }, req.userId ?? null, urlApi(req)) })
+}
+export async function whopPlanes(_req: Request, res: Response) {
+  return ApiResponse.success(res, { planes: await planesWhop() })
+}
+export async function whopEnlace(req: Request, res: Response) {
+  exigirEscritura(req)
+  const b = obj(req.body)
+  return ApiResponse.success(res, await enlaceWhop(String(b.plan ?? '').slice(0, 60), Number(b.contacto) || 0, req.userId ?? null))
+}
 export async function integracionQuitar(req: Request, res: Response) {
   exigirEscritura(req)
   exigirLider(req, 'desconectar otros sistemas')
+  if (String(req.params.sistema) === 'whop') await soltarWhop()
   return ApiResponse.success(res, await desconectar(String(req.params.sistema || '').slice(0, 40), req.userId ?? null))
 }
 

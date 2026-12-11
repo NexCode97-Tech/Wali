@@ -29,7 +29,7 @@ import './services/crm/webhooks'
 import './services/crm/pushMensajes'
 import crmWebRoutes from './routes/crmWeb'
 import crmPautaRoutes from './routes/crmPauta'
-import { regresoCrm, webhookCrmManychat, webhookCrmMeta, webhookCrmTelegram, webhookCrmTiktok, webhookCrmWa } from './routes/crmWhatsapp'
+import { regresoCrm, webhookCrmManychat, webhookCrmWhop, webhookCrmMeta, webhookCrmTelegram, webhookCrmTiktok, webhookCrmWa } from './routes/crmWhatsapp'
 import paginas from './paginas'
 import { servirVigia, tunelVigia } from './routes/vigia'
 import { correoEntrante } from './routes/correoEntrante'
@@ -119,6 +119,7 @@ app.use('/api/crm/whatsapp/webhook', express.raw({ type: '*/*', limit: '5mb' }))
 app.use('/api/crm/meta/webhook', express.raw({ type: '*/*', limit: '5mb' }))
 app.use('/api/crm/tiktok/webhook', express.raw({ type: '*/*', limit: '5mb' }))
 app.use('/api/pagos/whop', express.raw({ type: '*/*', limit: '1mb' }))
+app.use('/api/crm/whop', express.raw({ type: '*/*', limit: '1mb' }))
 app.use('/api/correo/entrante', express.raw({ type: '*/*', limit: '1mb' }))
 
 // El tiempo real (/api/eventos) no se comprime: gzip retiene cada escritura y el navegador no recibiría nada.
@@ -193,6 +194,7 @@ app.use('/api/crm/whatsapp', webhookCrmWa)
 app.use('/api/crm/meta',     webhookCrmMeta)
 app.use('/api/crm/telegram', webhookCrmTelegram)
 app.use('/api/crm/manychat', webhookCrmManychat)
+app.use('/api/crm/whop',     webhookCrmWhop) // pagos del Whop de cada empresa (firmados)
 app.use('/api/crm/tiktok',   webhookCrmTiktok)
 app.use('/api/crm',          regresoCrm) // regreso de las ventanas de autorización de TikTok e Instagram (público)
 app.use('/api/crm/web',      crmWebRoutes)

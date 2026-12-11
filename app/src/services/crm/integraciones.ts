@@ -48,6 +48,8 @@ export const SISTEMAS: Sistema[] = [
     consultas: [{ id: 'gcal.horarios', n: 'Horarios libres en Google Calendar', d: 'Los espacios libres de la agenda en los próximos días, dentro del horario de citas' }],
   },
   // ManyChat no es una consulta del agente: manda los leads de sus flujos a Contactos (manychat.ts).
+  // Whop tampoco es una consulta: los asesores sacan enlaces de pago y los pagos llegan solos (whopIntegracion.ts).
+  { id: 'whop', n: 'Whop', d: 'Tus asesores sacan enlaces de pago de tus planes y, cuando alguien paga, el contacto se marca solo.', consultas: [] },
   { id: 'manychat', n: 'ManyChat', d: 'Los leads que capturan tus flujos de ManyChat entran solos a Contactos.', consultas: [] },
 ]
 export const CONSULTAS = SISTEMAS.flatMap(s => s.consultas.map(c => ({ ...c, sistema: s.id })))
@@ -104,6 +106,7 @@ export async function estadoIntegraciones(): Promise<EstadoSistema[]> {
     desde: conectado(s.id) ? txt(g[s.id]?.desde) || null : null,
     por: conectado(s.id) ? nombres.get(txt(g[s.id]?.por)) || null : null,
     ...(s.id === 'shopify' && conectado(s.id) ? { datos: [['Tienda', txt(g.shopify?.tiendaVisible)]] as [string, string][] } : {}),
+    ...(s.id === 'whop' && conectado(s.id) ? { datos: [['Empresa', txt(g.whop?.empresa)], ['Al pagar pasa a', txt(g.whop?.etapa) || 'Sigue en su etapa'], ['Pagos recibidos', Number(g.whop?.pagos) ? String(Number(g.whop?.pagos)) : 'Todavía ninguno']] as [string, string][] } : {}),
     ...(s.id === 'manychat' && conectado(s.id) ? { datos: datosManychat(g.manychat), ruta: txt(g.manychat?.ruta) } : {}),
     ...(s.id === 'gcal' && conectado(s.id) ? { datos: datosCalendario(obj(g.gcal?.ajustes), [nombres.get(dueno), correoDueno].filter(Boolean).join(' · ')) } : {}),
   }))

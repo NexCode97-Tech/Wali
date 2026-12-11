@@ -28,6 +28,7 @@ import { descifrar } from '../services/crm/cifrado'
 import { credDeLinea } from '../services/crm/credenciales'
 import { enEspacio } from '../services/crm/espacio'
 import { recibirManychat } from '../services/crm/manychat'
+import { recibirWhop } from '../services/crm/whopIntegracion'
 import { emitirConexiones as emitirConexionesDe } from '../services/crm/conexiones'
 import { LLAVES_MARKETING, revisarMarketingDeConexion } from '../services/crm/marketingMeta'
 import QRCode from 'qrcode'
@@ -499,6 +500,19 @@ webhookCrmManychat.post('/:ruta', async (req: Request, res: Response) => {
   } catch (e) {
     logger.error(`[CRM ManyChat] ${(e as Error)?.message ?? e}`)
     return res.status(500).json({ ok: false, error: 'No se pudo guardar el lead' })
+  }
+})
+
+/** Whop de cada empresa: el aviso de pago firmado con el secreto de esa conexión (whopIntegracion.ts). Cuerpo crudo. */
+export const webhookCrmWhop = Router()
+webhookCrmWhop.post('/:ruta', async (req: Request, res: Response) => {
+  const cuerpo = Buffer.isBuffer(req.body) ? req.body : Buffer.from('')
+  try {
+    const codigo = await recibirWhop(String(req.params.ruta), cuerpo, { id: String(req.get('webhook-id') ?? ''), marca: String(req.get('webhook-timestamp') ?? ''), firma: String(req.get('webhook-signature') ?? '') })
+    return res.status(codigo).json({ ok: codigo === 200 })
+  } catch (e) {
+    logger.error(`[CRM Whop] ${(e as Error)?.message ?? e}`)
+    return res.status(500).json({ ok: false })
   }
 })
 
