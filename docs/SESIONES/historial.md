@@ -641,3 +641,4 @@
 - Ayuda: en la lista de conversaciones, el nombre y la hora quedan centrados en la misma fila.
 - 11-dic: nueva pantalla de carga del CRM sin robot (palabra wali que se escribe, punto naranja que cae, línea amarilla), aprobada en el lienzo y pasada a producción.
 - 11-dic: ícono nuevo de la app (iPhone y Android): fondo amarillo completo, «w» centrada exacta y punto naranja con borde blanco; imágenes wali-app-* reemplazadas con ?v=2 para saltar la caché.
+- 11-dic: celular, espacio doble arriba de «Mi bandeja»: la regla del rediseño sumaba el área segura del iPhone más 44 px fijos; queda solo el área segura.
