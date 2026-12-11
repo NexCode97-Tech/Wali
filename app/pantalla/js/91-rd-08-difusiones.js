@@ -20,14 +20,12 @@
     // Un redibujo del mismo estado (el refresco de cada 30 s, un evento en vivo) no repite la entrada animada.
     const llave = (st.difTab || 'todas') + '|' + DIFUSIONES.length;
     el.classList.toggle('dfx-quieto', llave === ultima && el.dataset.dfx === '1'); ultima = llave; el.dataset.dfx = '1';
+    el.classList.remove('dfv-sin-cab');
     base(el);
     // Vacío: un celular recibiendo una plantilla y la salida, en vez de una línea gris.
     if (!DIFUSIONES.length) {
       el.querySelector('.df-tabs')?.remove(); el.querySelector('.df-tb')?.remove();
-      const v = el.appendChild(document.createElement('div')); v.className = 'dfx-vacio';
-      dfPinta(v, `<div class="dfx-cel" aria-hidden="true"><span></span><i></i><i></i><i class="c"></i></div>
-        <div><h3>Escribirle uno por uno a 300 clientes se lleva la tarde</h3><p>Una difusión les manda la misma plantilla aprobada por Meta a todos los de una etapa, con su nombre y el de su asesor. Las respuestas caen en la bandeja de cada asesor.</p>
-        <button type="button" class="btn pri" id="dfx-crear">${I('plus')}Crear la primera difusión</button></div>`);
+      dfvPintar(el);
       return;
     }
     // Costo de cada difusión en Meta: lo gastado, o lo que costaría si todavía no sale.
@@ -228,3 +226,84 @@ new MutationObserver(() => {
   });
 }).observe(document.body, {childList: true, subtree: true});
 
+/* ── Difusiones vacía (aprobada en «Wali en vivo», 11 dic 2026): un chat de WhatsApp real recibiendo la misma plantilla
+   con el nombre de cada cliente, los tres requisitos con el estado de la cuenta y un solo botón. ── */
+(function(){
+  const s = document.createElement('style'); s.dataset.rd = 'difusiones-vacia';
+  s.textContent = `
+.dfv{min-height:calc(100% - 90px);display:grid;grid-template-columns:auto minmax(0,440px);gap:64px;align-items:center;justify-content:center;padding:24px 16px 40px}
+.dfv-cel{position:relative;width:236px;height:470px;border-radius:44px;background:#17161c;padding:9px;box-shadow:inset 0 0 0 1.5px #3a3942,0 1px 2px rgba(20,20,30,.08),0 40px 70px -34px rgba(20,20,30,.45)}
+.dfv-pan{position:relative;height:100%;border-radius:36px;overflow:hidden;background:#efe7dd;display:flex;flex-direction:column}
+.dfv-isla{position:absolute;top:9px;left:50%;width:72px;height:21px;margin-left:-36px;border-radius:99px;background:#17161c;z-index:3}
+.dfv-cab{display:flex;align-items:center;gap:8px;padding:38px 12px 9px;background:#f6f5f2;border-bottom:1px solid rgba(20,20,30,.06)}
+.dfv-cab .av{width:28px;height:28px;border-radius:50%;background:#FFD21F;display:grid;place-items:center;font-size:11px;font-weight:800;color:#17161c;flex:none}
+.dfv-cab b{display:block;font-size:12.5px;line-height:1.2}.dfv-cab small{display:block;font-size:10px;color:#667085}
+.dfv-chat{flex:1;padding:14px 10px;display:flex;flex-direction:column;gap:8px;justify-content:flex-end}
+.dfv-dia{align-self:center;font-size:9.5px;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.8);color:#54656f}
+.dfv-b{max-width:86%;padding:7px 9px 5px;border-radius:9px;background:#fff;font-size:11.5px;line-height:1.38;color:#111b21;box-shadow:0 1px .5px rgba(11,20,26,.13)}
+.dfv-b small{display:block;text-align:right;font-size:9px;color:#667781;margin-top:2px}
+.dfv-b em{font-style:normal;font-weight:700;background:#fff3b0;border-radius:3px;padding:0 2px;transition:background .3s}
+.dfv-btn{display:block;margin-top:6px;padding:6px 0 1px;border-top:1px solid #e9edef;text-align:center;color:#027eb5;font-size:11.5px}
+.dfv-r{align-self:flex-end;background:#d9fdd3}
+.dfv-tpl{animation:dfv-llega .5s cubic-bezier(.23,1,.32,1) both}
+.dfv-r{animation:dfv-llega .45s cubic-bezier(.23,1,.32,1) 1.1s both}
+@keyframes dfv-llega{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.dfv-pila{position:absolute;right:-78px;top:96px;display:grid;gap:8px}
+.dfv-pila span{display:flex;align-items:center;gap:7px;padding:6px 10px 6px 6px;border-radius:999px;background:#fff;font-size:11.5px;font-weight:600;box-shadow:0 10px 24px -12px rgba(20,20,30,.35);opacity:.45;transform:translateX(8px);transition:opacity .35s cubic-bezier(.23,1,.32,1),transform .35s cubic-bezier(.23,1,.32,1)}
+.dfv-pila span.on{opacity:1;transform:none}
+.dfv-pila i{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;color:#fff;font-size:9px;font-style:normal;font-weight:700}
+.dfv h3{margin:0 0 10px;font-size:28px;line-height:1.15;letter-spacing:-.025em;text-wrap:balance}
+.dfv > div > p{margin:0 0 24px;font-size:14.5px;line-height:1.6;color:var(--ink2,#5b5b66)}
+.dfv-pasos{list-style:none;margin:0 0 26px;padding:0;display:grid;gap:10px}
+.dfv-pasos li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:#f7f6f2;border:1px solid rgba(20,20,30,.06)}
+.dfv-pasos .ic{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:#fff;border:1px solid rgba(20,20,30,.12);color:#17161c}
+.dfv-pasos li.ok .ic{background:#16a34a;border-color:#16a34a;color:#fff}
+.dfv-pasos .ic svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.dfv-pasos b{display:block;font-size:13.5px}.dfv-pasos small{display:block;font-size:12.5px;color:#6b6b76;margin-top:1px}
+.dfv-pasos button{font:inherit;font-size:12.5px;font-weight:600;color:#17161c;background:#fff;border:1px solid rgba(20,20,30,.14);border-radius:999px;padding:6px 12px;cursor:pointer;white-space:nowrap;transition:background .2s,transform .16s cubic-bezier(.23,1,.32,1)}
+.dfv-pasos button:hover{background:#FFD21F;border-color:#FFD21F}.dfv-pasos button:active{transform:scale(.97)}
+.pg-h:has(+ .dfv) #b-dif,.dfv-sin-cab #b-dif{display:none}
+@media (max-width:1100px){.dfv{grid-template-columns:1fr;justify-items:center;gap:36px}.dfv > div{max-width:480px}.dfv-pila{right:-78px}}
+@media (max-width:600px){.dfv{padding:12px 4px 28px}.dfv-cel{transform:scale(.86);margin:-30px 0}.dfv h3{font-size:23px}.dfv-pila{display:none}}
+@media (prefers-reduced-motion:reduce){.dfv-tpl,.dfv-r{animation:none}.dfv-pila span{transition:none}}
+`;
+  document.head.appendChild(s);
+
+  const NOMBRES = [['Camila', '#7c3aed'], ['Andrés', '#0d9488'], ['Valentina', '#db2777'], ['Mateo', '#ea580c']];
+  const ok = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
+  let giro = null;
+  window.dfvPintar = function(el){
+    clearInterval(giro);
+    const tpl = TPL.length, lin = LINEAS.length, listo = tpl && lin;
+    const v = el.appendChild(document.createElement('div')); v.className = 'dfv';
+    el.classList.add('dfv-sin-cab');
+    const pasos = [
+      [lin, 'Una línea de WhatsApp conectada', lin ? (lin === 1 ? (LINEAS[0].nombre || LINEAS[0].numero || 'Conectada') : `${lin} líneas conectadas`) : 'Desde ahí salen los mensajes', lin ? '' : '<button type="button" data-dfv="cfg-lineas">Conectar</button>'],
+      [tpl, 'Una plantilla aprobada por Meta', tpl ? (tpl === 1 ? '1 plantilla lista para usar' : `${tpl} plantillas listas para usar`) : 'Meta la revisa en minutos u horas', tpl ? '' : '<button type="button" data-dfv="plantillas">Crear plantilla</button>'],
+      [0, 'A quién le llega', 'Eliges una o varias etapas al crearla', ''],
+    ];
+    const boton = listo ? `${I('plus')}Crear la primera difusión` : !lin ? 'Conectar WhatsApp' : 'Crear una plantilla';
+    dfPinta(v, `<div class="dfv-cel" aria-hidden="true"><div class="dfv-pan"><span class="dfv-isla"></span>
+        <div class="dfv-cab"><span class="av">W</span><span><b>Tu negocio</b><small>Cuenta de empresa</small></span></div>
+        <div class="dfv-chat"><span class="dfv-dia">Hoy</span>
+          <div class="dfv-b dfv-tpl">Hola, <em id="dfv-n">Camila</em>. Esta semana tienes 20 % de descuento en tu próxima cita. ¿Te la reservo?<small>9:00 a. m.</small><span class="dfv-btn">Sí, reservar</span></div>
+          <div class="dfv-b dfv-r">¡Sí! El jueves en la tarde<small>9:02 a. m.</small></div></div></div>
+        <div class="dfv-pila">${NOMBRES.map(([n, c], i) => `<span${i ? '' : ' class="on"'}><i style="background:${c}">${n[0]}</i>${n}</span>`).join('')}</div></div>
+      <div><h3>Escribirle uno por uno a 300 clientes se lleva la tarde</h3>
+        <p>Una difusión les manda la misma plantilla a todos los de una etapa, cada uno con su nombre. Las respuestas caen en la bandeja de su asesor, como cualquier chat.</p>
+        <ol class="dfv-pasos">${pasos.map(([hecho, t, d, b], i) => `<li class="${hecho ? 'ok' : ''}"><span class="ic">${hecho ? ok : i + 1}</span><span><b>${t}</b><small>${esc(d)}</small></span>${b}</li>`).join('')}</ol>
+        <button type="button" class="btn pri" data-dfv="${listo ? 'crear' : !lin ? 'cfg-lineas' : 'plantillas'}">${boton}</button></div>`);
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    let i = 0;
+    giro = setInterval(() => {
+      const n = document.getElementById('dfv-n'); if (!n) { clearInterval(giro); return; }
+      i = (i + 1) % NOMBRES.length; n.textContent = NOMBRES[i][0];
+      v.querySelectorAll('.dfv-pila span').forEach((x, k) => x.classList.toggle('on', k === i));
+    }, 1800);
+  };
+  document.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-dfv]'); if (!b) return;
+    const a = b.dataset.dfv;
+    if (a === 'crear') document.getElementById('b-dif')?.click(); else irA(a);
+  });
+})();
