@@ -196,7 +196,7 @@ async function conEstado<T>(fn: (todo: Estados) => Promise<T>): Promise<T> {
 
 // ─── Plantilla ───────────────────────────────────────────────────────────────
 
-type InfoPlantilla = { ok: true; texto: string } | { ok: false; estado: 'error' | 'pausada'; motivo: string }
+type InfoPlantilla = { ok: true; texto: string; archivo?: Json } | { ok: false; estado: 'error' | 'pausada'; motivo: string }
 
 const ESTADO_PLANTILLA: Record<string, string> = {
   PENDING: 'sigue en revisión', IN_APPEAL: 'está en apelación', REJECTED: 'fue rechazada', DISABLED: 'fue deshabilitada',
@@ -219,6 +219,7 @@ async function revisarPlantilla(linea: CrmLinea, nombre: string): Promise<InfoPl
   if (p.status !== 'APPROVED') return { ok: false, estado: 'error', motivo: `la plantilla «${nombre}» no está aprobada en Meta: ${ESTADO_PLANTILLA[p.status] ?? p.status}` }
   const faltan = new Set<string>()
   let cabecera = '', cuerpo = ''
+  let archivo: Json | undefined
   for (const comp of p.components ?? []) {
     const tipo = String(comp.type ?? '').toUpperCase()
     if (tipo === 'HEADER') {
@@ -226,8 +227,11 @@ async function revisarPlantilla(linea: CrmLinea, nombre: string): Promise<InfoPl
       if (formato === 'TEXT') {
         cabecera = String(comp.text ?? '').trim()
         for (const v of variablesDe(cabecera)) if (!VARIABLES_OK.has(v)) faltan.add(`«${v}»`)
-      } else if (['IMAGE', 'VIDEO', 'DOCUMENT'].includes(formato)) {
-        faltan.add(formato === 'IMAGE' ? 'una imagen de encabezado' : formato === 'VIDEO' ? 'un video de encabezado' : 'un documento de encabezado')
+      } else if (['IMAGE', 'VIDEO', 'GIF', 'DOCUMENT'].includes(formato)) {
+        // El archivo del encabezado es el que se guardó con la plantilla (el mismo que usa el chat): sin él no se puede mandar.
+        const f = obj(obj(await leerAjuste<unknown>('plantillasMedia'))[String(p.name)])
+        if (txt(f.url)) archivo = f
+        else faltan.add(formato === 'IMAGE' ? 'una imagen de encabezado guardada' : formato === 'VIDEO' ? 'un video de encabezado guardado' : formato === 'GIF' ? 'un GIF de encabezado guardado' : 'un documento de encabezado guardado')
       }
     } else if (tipo === 'BODY') {
       cuerpo = String(comp.text ?? '')
@@ -241,7 +245,7 @@ async function revisarPlantilla(linea: CrmLinea, nombre: string): Promise<InfoPl
   if (faltan.size) {
     return { ok: false, estado: 'error', motivo: `la plantilla «${nombre}» necesita ${[...faltan].join(', ')} y la difusión solo llena las variables que Wali conoce de cada contacto (nombre, teléfono, correo, ciudad, producto, etapa, asesor, empresa y fechas). Usa otra plantilla` }
   }
-  return { ok: true, texto: [cabecera, cuerpo].filter(Boolean).join('\n') }
+  return { ok: true, texto: [cabecera, cuerpo].filter(Boolean).join('\n'), archivo }
 }
 
 const rellenar = (texto: string, valores: Record<string, string>) =>
@@ -334,10 +338,10 @@ async function conversacionPara(contactoId: number, linea: CrmLinea, ctx: Contex
   })
 }
 
-async function enviarA(k: ContactoDif, d: Difusion, linea: CrmLinea, texto: string, autorId: string | null, ctx: Contexto) {
+async function enviarA(k: ContactoDif, d: Difusion, linea: CrmLinea, texto: string, autorId: string | null, ctx: Contexto, archivo?: Json) {
   const conv = await conversacionPara(k.id, linea, ctx)
   const out = rellenar(texto, await valoresVariables(k, conv.asignadoId ?? autorId))
-  await guardarMensaje(conv.id, { out, plantilla: txt(d.t), difusion: d.id, by: txt(d.por) || null }, { autorId, por: null })
+  await guardarMensaje(conv.id, { out, plantilla: txt(d.t), difusion: d.id, by: txt(d.por) || null, ...(archivo ? { file: archivo } : {}) }, { autorId, por: null })
   // Una difusión no es la respuesta del asesor: si el cliente esperaba respuesta, sigue esperando.
   if (conv.esperaDesde || conv.noLeidos) {
     await prisma.crmConversacion.update({ where: { id: conv.id }, data: { esperaDesde: conv.esperaDesde, noLeidos: conv.noLeidos } })
@@ -346,7 +350,7 @@ async function enviarA(k: ContactoDif, d: Difusion, linea: CrmLinea, texto: stri
 }
 
 /** Manda un lote. Devuelve cuántos mensajes quedaron guardados (y en camino a Meta). */
-async function enviarLote(d: Difusion, e: EstadoDifusion, lote: number[], linea: CrmLinea, texto: string, ctx: Contexto): Promise<number> {
+async function enviarLote(d: Difusion, e: EstadoDifusion, lote: number[], linea: CrmLinea, texto: string, ctx: Contexto, archivo?: Json): Promise<number> {
   if (!lote.length) return 0
   const mapa = new Map((await contactos(lote)).map(k => [k.id, k]))
   // Quien ya la recibió (otro servidor o un lote que se cortó a la mitad) no la recibe otra vez.
@@ -363,7 +367,7 @@ async function enviarLote(d: Difusion, e: EstadoDifusion, lote: number[], linea:
     // Cambió desde que se armó la difusión (lo borraron, pidió no contactar, le llegó la plantilla por otro lado…): se quita.
     if (!k || !puedeRecibir(k, ctx.rneOn) || plantillaReciente.has(id)) { e.excluidos++; e.total = Math.max(0, e.total - 1); continue }
     try {
-      await enviarA(k, d, linea, texto, autorId, ctx)
+      await enviarA(k, d, linea, texto, autorId, ctx, archivo)
       n++
     } catch (err) {
       e.errores = (e.errores ?? 0) + 1
@@ -454,7 +458,7 @@ async function avanzar(d: Difusion, todo: Estados, ctx: Contexto): Promise<numbe
     return 0
   }
   const lote = e.pendientes.slice(0, loteDe(d.ritmo))
-  const enviados = await enviarLote(d, e, lote, linea, p.texto, ctx)
+  const enviados = await enviarLote(d, e, lote, linea, p.texto, ctx, p.archivo)
   e.pendientes = e.pendientes.slice(lote.length)
   e.ultimoLote = ahora.toISOString()
   if (!e.iniciada) e.iniciada = ahora.toISOString()
