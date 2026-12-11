@@ -48,30 +48,45 @@ function leerRespuesta(crudo: string): RespuestaIA | null {
   return { texto, guias: (Array.isArray(d.guias) ? d.guias : []).filter(id => typeof id === 'string' && guias().ids.has(id)).slice(0, 3), soporte: d.soporte === true }
 }
 
-/** Respaldo con Ollama Cloud (11-dic): si Gemini no contesta (cupo agotado, saturado), contesta un modelo abierto de Ollama. */
-async function conOllama(q: string, previo: { yo: boolean; t: string }[], nombre: string, pantalla: string, ms: number): Promise<RespuestaIA | null> {
-  const llave = process.env.OLLAMA_API_KEY
+/** Respaldos con API compatible con OpenAI (11-dic): si Gemini no contesta (cupo agotado, saturado), contesta Groq y luego Ollama. */
+type Respaldo = { nombre: string; url: string; llave?: string; modelo: string }
+const RESPALDOS = (): Respaldo[] => [
+  // Groq (11-dic): capa gratis, el primero del respaldo.
+  { nombre: 'Groq', url: 'https://api.groq.com/openai/v1/chat/completions', llave: process.env.GROQ_API_KEY, modelo: process.env.GROQ_MODELO || 'openai/gpt-oss-120b' },
+  { nombre: 'Ollama', url: 'https://ollama.com/v1/chat/completions', llave: process.env.OLLAMA_API_KEY, modelo: process.env.OLLAMA_MODELO || 'deepseek-v4.1-flash' },
+]
+
+async function conRespaldos(q: string, previo: { yo: boolean; t: string }[], nombre: string, pantalla: string, fin: number): Promise<RespuestaIA | null> {
+  for (const r of RESPALDOS()) {
+    if (!r.llave) continue
+    const res = await conCompatible(r, q, previo, nombre, pantalla, fin - Date.now())
+    if (res) return res
+  }
+  return null
+}
+
+async function conCompatible(rp: Respaldo, q: string, previo: { yo: boolean; t: string }[], nombre: string, pantalla: string, ms: number): Promise<RespuestaIA | null> {
+  const llave = rp.llave, modelo = rp.modelo
   if (!llave || ms < 1500) return null
-  const modelo = process.env.OLLAMA_MODELO || 'deepseek-v4.1-flash'
   const messages = [
     { role: 'system', content: SISTEMA(nombre, pantalla) + '\n\nResponde SOLO con un objeto JSON: {"texto": string, "guias": string[], "soporte": boolean}.' },
     ...previo.slice(-8).map(m => ({ role: m.yo ? 'user' : 'assistant', content: m.t })),
     { role: 'user', content: q },
   ]
   try {
-    const r = await fetch('https://ollama.com/v1/chat/completions', { method: 'POST', headers: { authorization: `Bearer ${llave}`, 'content-type': 'application/json' }, body: JSON.stringify({ model: modelo, messages, temperature: 0.4, max_tokens: 900, response_format: { type: 'json_object' } }), signal: AbortSignal.timeout(ms) })
-    if (!r.ok) { logger.warn(`[CRM ayuda IA] Ollama ${modelo} respondió ${r.status}`); return null }
+    const r = await fetch(rp.url, { method: 'POST', headers: { authorization: `Bearer ${llave}`, 'content-type': 'application/json' }, body: JSON.stringify({ model: modelo, messages, temperature: 0.4, max_tokens: 900, response_format: { type: 'json_object' } }), signal: AbortSignal.timeout(ms) })
+    if (!r.ok) { logger.warn(`[CRM ayuda IA] ${rp.nombre} ${modelo} respondió ${r.status}`); return null }
     const j = await r.json() as { choices?: { message?: { content?: string } }[] }
     const res = leerRespuesta(j.choices?.[0]?.message?.content ?? '')
-    if (res) logger.info(`[CRM ayuda IA] contestó Ollama ${modelo}`)
+    if (res) logger.info(`[CRM ayuda IA] contestó ${rp.nombre} ${modelo}`)
     return res
-  } catch (e) { logger.warn(`[CRM ayuda IA] Ollama ${modelo} falló: ${(e as Error).message}`); return null }
+  } catch (e) { logger.warn(`[CRM ayuda IA] ${rp.nombre} ${modelo} falló: ${(e as Error).message}`); return null }
 }
 
 export async function responderAyuda(q: string, previo: { yo: boolean; t: string }[], nombre: string, pantalla: string): Promise<RespuestaIA | null> {
   const inicio = Date.now()
   const g = await conGemini(q, previo, nombre, pantalla)
-  return g ?? conOllama(q, previo, nombre, pantalla, 14000 - (Date.now() - inicio))
+  return g ?? conRespaldos(q, previo, nombre, pantalla, inicio + 14000)
 }
 
 async function conGemini(q: string, previo: { yo: boolean; t: string }[], nombre: string, pantalla: string): Promise<RespuestaIA | null> {

@@ -629,3 +629,4 @@
 - Ayuda: quitada la pastilla «Ayuda de Wali» de la cabecera del modal en escritorio.
 - Ayuda IA: respaldo con Ollama Cloud (OLLAMA_API_KEY, modelo deepseek-v4.1-flash, cambiable con OLLAMA_MODELO) cuando Gemini da 429/503 o no responde; Gemini con 6 s y Ollama con lo que quede hasta 14 s.
 - Ayuda IA: registro interno de qué modelo contestó (Gemini u Ollama).
+- Ayuda IA: Groq (GROQ_API_KEY, openai/gpt-oss-120b) como primer respaldo de Gemini, luego Ollama.
