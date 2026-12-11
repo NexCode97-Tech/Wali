@@ -1167,24 +1167,21 @@ h4 .marca.mini{margin-right:2px}
 .w-carga.fuera{opacity:0;pointer-events:none}
 /* Viniendo de la bienvenida amarilla (11-dic): la carga sigue en amarillo y sin la burbuja, y se desvanece sobre el CRM; sin pasar por negro. */
 html.tras-intro{background:#FFD21F}html.tras-intro .w-carga{background:#FFD21F}html.tras-intro .w-carga .c-centro{visibility:hidden}
-.w-carga .c-centro{display:flex;flex-direction:column;align-items:center;gap:22px}
-.w-carga .c-burbuja{width:64px;height:64px;animation:wc-entra .7s cubic-bezier(.22,1,.36,1) both,wc-respira 2.4s ease-in-out .7s infinite}
-.w-carga .c-burbuja svg{width:100%;height:100%;display:block;overflow:visible}
-.w-carga .c-esc circle{animation:wc-salta 1.2s cubic-bezier(.45,0,.55,1) infinite;transform-box:fill-box;transform-origin:center}
-.w-carga .c-esc circle:nth-child(2){animation-delay:.15s}.w-carga .c-esc circle:nth-child(3){animation-delay:.3s}
-.w-carga .c-punto{animation:wc-llega .5s cubic-bezier(.22,1,.36,1) .45s both;transform-box:fill-box;transform-origin:center}
-.w-carga .c-onda{fill:none;stroke:#FF4D1A;stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center;animation:wc-onda 2.4s cubic-bezier(.22,1,.36,1) 1s infinite}
-.w-carga .c-txt{font-size:14px;color:#b9b2a5;min-height:20px;animation:wc-aparece .6s cubic-bezier(.22,1,.36,1) .6s both}
-.w-carga .c-barra{width:140px;height:3px;border-radius:3px;background:#2b261d;overflow:hidden;animation:wc-aparece .6s cubic-bezier(.22,1,.36,1) .6s both}
-.w-carga .c-barra i{display:block;height:100%;width:40%;border-radius:3px;background:#FFD21F;animation:wc-corre 1.3s cubic-bezier(.65,0,.35,1) infinite}
-@keyframes wc-entra{from{opacity:0;transform:scale(.6) translateY(10px)}to{opacity:1;transform:none}}
-@keyframes wc-respira{0%,100%{transform:none}50%{transform:translateY(-3px)}}
-@keyframes wc-salta{0%,60%,100%{transform:translateY(0);opacity:.55}30%{transform:translateY(-5px);opacity:1}}
-@keyframes wc-llega{from{opacity:0;transform:scale(0)}to{opacity:1;transform:scale(1)}}
-@keyframes wc-onda{0%{opacity:.7;transform:scale(1)}70%,100%{opacity:0;transform:scale(2.4)}}
+.w-carga .c-centro{display:flex;flex-direction:column;align-items:center;gap:26px}
+/* Nueva carga sin robot (11-dic): la palabra wali se escribe de izquierda a derecha, cae el punto naranja de la i y queda latiendo. */
+.w-carga .c-marca{width:156px;display:block;overflow:visible}
+.w-carga .c-letras{animation:wc-escribe .9s cubic-bezier(.65,0,.35,1) .1s both}
+.w-carga .c-punto{transform-box:fill-box;transform-origin:center;animation:wc-cae .55s cubic-bezier(.22,1,.36,1) .85s both}
+.w-carga .c-onda{fill:none;stroke:#FF4D1A;stroke-width:34;opacity:0;transform-box:fill-box;transform-origin:center;animation:wc-onda 2.2s cubic-bezier(.22,1,.36,1) 1.5s infinite}
+.w-carga .c-barra{width:156px;height:2px;border-radius:2px;background:#2b261d;overflow:hidden;animation:wc-aparece .5s cubic-bezier(.22,1,.36,1) .9s both}
+.w-carga .c-barra i{display:block;height:100%;width:35%;border-radius:2px;background:#FFD21F;animation:wc-corre 1.4s cubic-bezier(.65,0,.35,1) 1s infinite}
+.w-carga .c-txt{font-size:14px;color:#b9b2a5;min-height:20px;margin-top:-12px;animation:wc-aparece .5s cubic-bezier(.22,1,.36,1) 1s both}
+@keyframes wc-escribe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+@keyframes wc-cae{0%{opacity:0;transform:translateY(-140%) scale(.7)}70%{opacity:1;transform:translateY(8%) scale(1.04,.96)}100%{opacity:1;transform:none}}
+@keyframes wc-onda{0%{opacity:.6;transform:scale(1)}70%,100%{opacity:0;transform:scale(2.6)}}
 @keyframes wc-aparece{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@keyframes wc-corre{from{transform:translateX(-110%)}to{transform:translateX(280%)}}
-@media (prefers-reduced-motion: reduce){.w-carga .c-burbuja,.w-carga .c-esc circle,.w-carga .c-onda,.w-carga .c-barra i{animation:none !important}.w-carga .c-punto,.w-carga .c-txt,.w-carga .c-barra{animation-duration:.01s !important;animation-delay:0s !important}}
+@keyframes wc-corre{from{transform:translateX(-110%)}to{transform:translateX(300%)}}
+@media (prefers-reduced-motion: reduce){.w-carga .c-letras,.w-carga .c-punto,.w-carga .c-onda,.w-carga .c-barra i{animation:none !important}.w-carga .c-txt,.w-carga .c-barra{animation-duration:.01s !important;animation-delay:0s !important}.w-carga .c-barra i{width:100%;opacity:.5}}
 /* Modales en el área de contenido (10-nov, aprobado en la maqueta de cobro por usuarios): la barra lateral no cuenta.
    --crm-nav-w lo mide 10-nucleo.js (0 cuando la barra no está en pantalla, como en tablet y celular). */
 :root{--crm-nav-w:0px}
@@ -1194,7 +1191,7 @@ html.tras-intro{background:#FFD21F}html.tras-intro .w-carga{background:#FFD21F}h
 .ppm-ov{padding-left:calc(var(--crm-nav-w) + 24px)!important}
 </style>
 
-<div class="w-carga" id="w-carga" role="status" aria-live="polite" aria-label="Cargando wali"><div class="c-centro"><div class="c-burbuja"><svg viewBox="0 0 100 100" aria-hidden="true"><mask id="wali-carga-cg" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100"><rect width="100" height="100" fill="#fff"/><circle cx="79" cy="17" r="9.2" fill="#000"/></mask><path mask="url(#wali-carga-cg)" d="M31 10h38a18 18 0 0 1 18 18v30a18 18 0 0 1-18 18H45L31.5 90.2Q26 96 26 88V75.1A18 18 0 0 1 13 58V28A18 18 0 0 1 31 10z" fill="#FFD21F"/><g class="c-esc" fill="#17140F"><circle cx="35" cy="43" r="6.2"/><circle cx="50" cy="43" r="6.2"/><circle cx="65" cy="43" r="6.2"/></g><circle class="c-onda" cx="79" cy="17" r="6.5"/><circle class="c-punto" cx="79" cy="17" r="6.5" fill="#FF4D1A"/></svg></div><div class="c-barra" aria-hidden="true"><i></i></div><div class="c-txt" id="w-carga-t">Cargando tus conversaciones…</div></div></div>
+<div class="w-carga" id="w-carga" role="status" aria-live="polite" aria-label="Cargando wali"><div class="c-centro"><svg class="c-marca" viewBox="0 -760 1890 790" aria-hidden="true"><mask id="wali-carga-pw" maskUnits="userSpaceOnUse" x="-100" y="-1200" width="2200" height="1400"><rect x="-100" y="-1200" width="2200" height="1400" fill="#fff"/><circle cx="1774.0" cy="-581.7" r="160.0" fill="#000"/></mask><g class="c-letras"><path d="M138.0 0 11.0 -528H180.0L244.0 -129H260.0L338.0 -528H525.0L605.0 -129H621.0L684.0 -528H848.0L722.0 0H503.0L434.0 -387H419.0L354.0 0Z M1010.0 14Q967.0 14 932.5 -2.5Q898.0 -19 878.0 -52.0Q858.0 -85 858.0 -134Q858.0 -180 875.5 -210.0Q893.0 -240 926.5 -258.0Q960.0 -276 1004.5 -286.5Q1049.0 -297 1103.0 -306Q1138.0 -312 1159.5 -317.0Q1181.0 -322 1191.0 -331.5Q1201.0 -341 1201.0 -359Q1201.0 -385 1182.0 -402.0Q1163.0 -419 1124.0 -419Q1098.0 -419 1075.0 -409.5Q1052.0 -400 1036.5 -380.5Q1021.0 -361 1016.0 -331L873.0 -365Q883.0 -413 905.5 -446.5Q928.0 -480 962.0 -501.5Q996.0 -523 1038.5 -532.5Q1081.0 -542 1129.0 -542Q1208.0 -542 1259.0 -515.5Q1310.0 -489 1334.5 -435.0Q1359.0 -381 1359.0 -298V-213Q1359.0 -178 1360.0 -142.5Q1361.0 -107 1362.5 -71.5Q1364.0 -36 1367.0 0H1226.0Q1223.0 -27 1220.0 -60.5Q1217.0 -94 1216.0 -130H1200.0Q1189.0 -90 1162.5 -57.0Q1136.0 -24 1097.5 -5.0Q1059.0 14 1010.0 14ZM1081.0 -101Q1099.0 -101 1117.5 -107.5Q1136.0 -114 1153.5 -126.5Q1171.0 -139 1184.0 -158.5Q1197.0 -178 1203.0 -203L1201.0 -267L1224.0 -265Q1208.0 -252 1186.5 -245.0Q1165.0 -238 1141.5 -233.5Q1118.0 -229 1095.0 -224.5Q1072.0 -220 1054.0 -213.0Q1036.0 -206 1025.5 -194.0Q1015.0 -182 1015.0 -161Q1015.0 -133 1033.5 -117.0Q1052.0 -101 1081.0 -101Z M1443.0 0V-714H1602.0V0Z M1693.0 0V-528H1855.0V0Z" fill="#FFF8E6" mask="url(#wali-carga-pw)"/></g><circle class="c-onda" cx="1774.0" cy="-581.7" r="107.4"/><circle class="c-punto" cx="1774.0" cy="-581.7" r="107.4" fill="#FF4D1A"/></svg><div class="c-barra" aria-hidden="true"><i></i></div><div class="c-txt" id="w-carga-t">Cargando tus conversaciones…</div></div></div>
 <script>(function(){var t=["Cargando tus conversaciones…","Revisando quién está en turno…","Trayendo los leads calientes…"],i=0,iv=setInterval(function(){var e=document.getElementById("w-carga-t");if(!e)return clearInterval(iv);i=(i+1)%t.length;e.textContent=t[i];},1800);window.wCargaFin=function(){clearInterval(iv);var c=document.getElementById("w-carga");if(!c||c.classList.contains("fuera"))return;c.classList.add("fuera");setTimeout(function(){c.remove();},500);};setTimeout(function(){window.wCargaFin();},20000);})();</script>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
