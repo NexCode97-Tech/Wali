@@ -640,3 +640,4 @@
 - Ayuda: el título de la conversación se queda con pastilla y punto (el usuario descartó la versión sin pastilla).
 - Ayuda: en la lista de conversaciones, el nombre y la hora quedan centrados en la misma fila.
 - 11-dic: nueva pantalla de carga del CRM sin robot (palabra wali que se escribe, punto naranja que cae, línea amarilla), aprobada en el lienzo y pasada a producción.
+- 11-dic: ícono nuevo de la app (iPhone y Android): fondo amarillo completo, «w» centrada exacta y punto naranja con borde blanco; imágenes wali-app-* reemplazadas con ?v=2 para saltar la caché.
