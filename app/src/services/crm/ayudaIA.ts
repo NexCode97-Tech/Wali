@@ -41,7 +41,38 @@ ${guias().texto}`
 export type RespuestaIA = { texto: string; guias: string[]; soporte: boolean }
 let modeloBueno: string | null = null
 
+function leerRespuesta(crudo: string): RespuestaIA | null {
+  const d = JSON.parse(crudo.replace(/^```(?:json)?\s*|\s*```$/g, '')) as Partial<RespuestaIA>
+  const texto = String(d.texto ?? '').replace(/—/g, ',').trim().slice(0, 1200)
+  if (!texto) return null
+  return { texto, guias: (Array.isArray(d.guias) ? d.guias : []).filter(id => typeof id === 'string' && guias().ids.has(id)).slice(0, 3), soporte: d.soporte === true }
+}
+
+/** Respaldo con Ollama Cloud (11-dic): si Gemini no contesta (cupo agotado, saturado), contesta un modelo abierto de Ollama. */
+async function conOllama(q: string, previo: { yo: boolean; t: string }[], nombre: string, pantalla: string, ms: number): Promise<RespuestaIA | null> {
+  const llave = process.env.OLLAMA_API_KEY
+  if (!llave || ms < 1500) return null
+  const modelo = process.env.OLLAMA_MODELO || 'deepseek-v4.1-flash'
+  const messages = [
+    { role: 'system', content: SISTEMA(nombre, pantalla) + '\n\nResponde SOLO con un objeto JSON: {"texto": string, "guias": string[], "soporte": boolean}.' },
+    ...previo.slice(-8).map(m => ({ role: m.yo ? 'user' : 'assistant', content: m.t })),
+    { role: 'user', content: q },
+  ]
+  try {
+    const r = await fetch('https://ollama.com/v1/chat/completions', { method: 'POST', headers: { authorization: `Bearer ${llave}`, 'content-type': 'application/json' }, body: JSON.stringify({ model: modelo, messages, temperature: 0.4, max_tokens: 900, response_format: { type: 'json_object' } }), signal: AbortSignal.timeout(ms) })
+    if (!r.ok) { logger.warn(`[CRM ayuda IA] Ollama ${modelo} respondió ${r.status}`); return null }
+    const j = await r.json() as { choices?: { message?: { content?: string } }[] }
+    return leerRespuesta(j.choices?.[0]?.message?.content ?? '')
+  } catch (e) { logger.warn(`[CRM ayuda IA] Ollama ${modelo} falló: ${(e as Error).message}`); return null }
+}
+
 export async function responderAyuda(q: string, previo: { yo: boolean; t: string }[], nombre: string, pantalla: string): Promise<RespuestaIA | null> {
+  const inicio = Date.now()
+  const g = await conGemini(q, previo, nombre, pantalla)
+  return g ?? conOllama(q, previo, nombre, pantalla, 14000 - (Date.now() - inicio))
+}
+
+async function conGemini(q: string, previo: { yo: boolean; t: string }[], nombre: string, pantalla: string): Promise<RespuestaIA | null> {
   const llave = process.env.GEMINI_API_KEY
   if (!llave) return null
   const contents = [...previo.slice(-8).map(m => ({ role: m.yo ? 'user' : 'model', parts: [{ text: m.t }] })), { role: 'user', parts: [{ text: q }] }]
@@ -55,7 +86,7 @@ export async function responderAyuda(q: string, previo: { yo: boolean; t: string
   })
   const modelos = await modelosDisponibles(llave)
   const orden = modeloBueno && modelos.includes(modeloBueno) ? [modeloBueno, ...modelos.filter(m => m !== modeloBueno)] : modelos
-  const fin = Date.now() + 9000
+  const fin = Date.now() + 6000
   for (const m of orden.slice(0, 3)) {
     const resta = fin - Date.now(); if (resta < 1500) break
     try {
@@ -63,11 +94,10 @@ export async function responderAyuda(q: string, previo: { yo: boolean; t: string
       if (!r.ok) { logger.warn(`[CRM ayuda IA] ${m} respondió ${r.status}`); continue }
       const j = await r.json() as { candidates?: { content?: { parts?: { text?: string }[] } }[] }
       const crudo = j.candidates?.[0]?.content?.parts?.map(p => p.text ?? '').join('') ?? ''
-      const d = JSON.parse(crudo) as Partial<RespuestaIA>
-      const texto = String(d.texto ?? '').replace(/—/g, ',').trim().slice(0, 1200)
-      if (!texto) continue
+      const res = leerRespuesta(crudo)
+      if (!res) continue
       modeloBueno = m
-      return { texto, guias: (Array.isArray(d.guias) ? d.guias : []).filter(id => typeof id === 'string' && guias().ids.has(id)).slice(0, 3), soporte: d.soporte === true }
+      return res
     } catch (e) { logger.warn(`[CRM ayuda IA] ${m} falló: ${(e as Error).message}`) }
   }
   return null

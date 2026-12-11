@@ -627,3 +627,4 @@
 - Difusiones: aceptan plantillas con imagen, video, GIF o documento de encabezado usando el archivo guardado con la plantilla (plantillasMedia), el mismo del chat. Caso del cliente con «Bono navideño (imagen)».
 - Ayuda: el aviso «Conversación borrada» sale centrado en todo el modal, no en la columna derecha.
 - Ayuda: quitada la pastilla «Ayuda de Wali» de la cabecera del modal en escritorio.
+- Ayuda IA: respaldo con Ollama Cloud (OLLAMA_API_KEY, modelo deepseek-v4.1-flash, cambiable con OLLAMA_MODELO) cuando Gemini da 429/503 o no responde; Gemini con 6 s y Ollama con lo que quede hasta 14 s.
