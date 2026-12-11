@@ -593,3 +593,4 @@
 - 9 dic 2026 · v119: panel de ayuda sin los personajes de Guías e Historial; queda un solo robot propio de Wali (cabeza en forma de la burbuja del logo) que abre Soporte. Animado: flota, parpadea, la antena late, los ojos siguen el cursor, saluda al pasar el cursor y ladea la cabeza mientras se escribe; quieto con reducir movimiento.
 - 11 dic 2026 · v120: editor de agentes, «Sin conectar» sin el botón «Conectar canales»; cada canal lleva su flecha y abre directo su propia conexión (Correo abre Canales en la pestaña Correo, porque tiene dos formas de conectar).
 - 11 dic 2026 · v121: «Sin conectar» suma el texto «Ver más canales», que abre la página completa de Canales.
+- 11 dic 2026 · v122: el botón «Borrar» de la habilidad pasa a fondo rojo con texto blanco.
