@@ -57,12 +57,11 @@ function leerRespuesta(crudo: string): RespuestaIA | null {
   return { texto, guias: (Array.isArray(d.guias) ? d.guias : []).filter(id => typeof id === 'string' && guias().ids.has(id)).slice(0, 3), soporte: d.soporte === true }
 }
 
-/** Respaldos con API compatible con OpenAI (11-dic): si Gemini no contesta (cupo agotado, saturado), contesta Groq y luego Ollama. */
+/** Respaldos con API compatible con OpenAI (11-dic): si Gemini no contesta (cupo agotado, saturado), contesta Groq (Ollama se quitó el 11-dic: cobra por pregunta). */
 type Respaldo = { nombre: string; url: string; llave?: string; modelo: string }
 const RESPALDOS = (): Respaldo[] => [
   // Groq (11-dic): capa gratis, el primero del respaldo.
   { nombre: 'Groq', url: 'https://api.groq.com/openai/v1/chat/completions', llave: process.env.GROQ_API_KEY, modelo: process.env.GROQ_MODELO || 'openai/gpt-oss-120b' },
-  { nombre: 'Ollama', url: 'https://ollama.com/v1/chat/completions', llave: process.env.OLLAMA_API_KEY, modelo: process.env.OLLAMA_MODELO || 'deepseek-v4.1-flash' },
 ]
 
 async function conRespaldos(q: string, previo: { yo: boolean; t: string }[], nombre: string, pantalla: string, fin: number): Promise<RespuestaIA | null> {
@@ -93,7 +92,7 @@ async function conCompatible(rp: Respaldo, q: string, previo: { yo: boolean; t: 
 }
 
 export async function responderAyuda(q: string, previo: { yo: boolean; t: string }[], nombre: string, pantalla: string): Promise<RespuestaIA | null> {
-  // Gemini queda solo para transcribir audios (11-dic, decisión del usuario): la ayuda va con Groq y, de respaldo, Ollama.
+  // Gemini queda solo para transcribir audios (11-dic, decisión del usuario): la ayuda va con Groq.
   return conRespaldos(q, previo, nombre, pantalla, Date.now() + 14000)
 }
 

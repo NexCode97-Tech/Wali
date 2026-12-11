@@ -632,3 +632,4 @@
 - Ayuda IA: Groq (GROQ_API_KEY, openai/gpt-oss-120b) como primer respaldo de Gemini, luego Ollama.
 - Ayuda IA: Groq daba 413 (las 182 guías son ~11 mil tokens y la capa gratis aguanta 8 mil por minuto); a los respaldos se mandan solo las 25 guías más parecidas a la pregunta.
 - Ayuda IA: Gemini queda solo para transcripciones de audio; la ayuda contesta con Groq y, de respaldo, Ollama.
+- Ayuda IA: quitado Ollama (cobra por pregunta). Verificado en producción: «contestó Groq openai/gpt-oss-120b».
