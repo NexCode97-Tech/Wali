@@ -62,6 +62,8 @@ type Respaldo = { nombre: string; url: string; llave?: string; modelo: string }
 const RESPALDOS = (): Respaldo[] => [
   // Groq (11-dic): capa gratis, el primero del respaldo.
   { nombre: 'Groq', url: 'https://api.groq.com/openai/v1/chat/completions', llave: process.env.GROQ_API_KEY, modelo: process.env.GROQ_MODELO || 'openai/gpt-oss-120b' },
+  // OpenRouter (11-dic): respaldo de Groq con modelos «:free»; el modelo se cambia con OPENROUTER_MODELO sin tocar código.
+  { nombre: 'OpenRouter', url: 'https://openrouter.ai/api/v1/chat/completions', llave: process.env.OPENROUTER_API_KEY, modelo: process.env.OPENROUTER_MODELO || 'openai/gpt-oss-120b:free' },
 ]
 
 async function conRespaldos(q: string, previo: { yo: boolean; t: string }[], nombre: string, pantalla: string, fin: number): Promise<RespuestaIA | null> {
