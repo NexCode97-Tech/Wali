@@ -615,3 +615,4 @@
 - 11 dic 2026 · Bienvenida amarilla sin botón «Saltar».
 - 11 dic 2026 · Al iniciar sesión, el login se va primero y las dos tarjetas aparecen después ya llenas (sin el instante con ambos encima).
 - 11 dic 2026 · Push de 5e45892 y 344ddd0 (en producción). Borrado el lienzo «Maquetas Wali» por pedido del usuario: el borrador es «Wali en vivo». En «Wali en vivo» ahora cada equipo arranca en la página web → login de producción actual → «¿A dónde vas hoy?» → bienvenida → CRM, con datos de demostración, y lleva la propuesta de la campana con el color de la barra clara (pendiente de aprobar).
+- 11 dic 2026 · Producción: al iniciar sesión el login ya no salta al centro; toda la pantalla se aleja y desvanece junta antes de las dos tarjetas (aprobado en «Wali en vivo»).
