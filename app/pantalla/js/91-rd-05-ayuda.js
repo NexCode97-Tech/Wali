@@ -14,3 +14,5 @@ document.addEventListener('pointermove',e=>{const w=document.querySelector('#ay-
 document.addEventListener('input',e=>{if(e.target.id!=='ay-q')return;const w=document.querySelector('#ay-panel .ay-wali');if(!w)return;w.classList.add('escucha');clearTimeout(w._t);w._t=setTimeout(()=>w.classList.remove('escucha'),1200)});
 new MutationObserver(()=>{const p=document.getElementById('ay-panel');if(p)armar(p)}).observe(document.body,{childList:true});})();
 
+// Sin la pastilla «Ayuda de Wali» en la cabecera del modal (11-dic): el robot de la columna izquierda ya dice quién es.
+(function(){ const s = document.createElement('style'); s.textContent = '@media (min-width:761px){#ay-panel .ay-cab>.ay-iso{display:none!important}#ay-panel .ay-cab>div{visibility:hidden}}'; document.head.appendChild(s); })();
