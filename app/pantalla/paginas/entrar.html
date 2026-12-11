@@ -966,12 +966,10 @@ async function elegirDestino(){
 async function irDestino(cual){
   if (!EL || EL.yendo) return; EL.yendo = true;
   const lado = document.querySelector(`[data-elegir="${cual}"]`), caja = $('elegir');
-  caja.classList.add('va'); if (lado) lado.classList.add('va');
-  if (!RECIEN) despegar();
   try {
     const url = cual === 'panel' ? (await api('panel', {})).url : '__BASE__/' + DESTINO;
-    if (RECIEN) { bienvenida(url); return; }
-    setTimeout(() => { location.href = url; }, QUIETO ? 0 : 1300);
+    // Siempre la bienvenida amarilla, con la ola saliendo del botón de la tarjeta elegida (maqueta Wali).
+    bienvenida(url, lado && lado.querySelector('.el-ir'));
   } catch (err) {
     EL.yendo = false; caja.classList.remove('va'); if (lado) lado.classList.remove('va');
     toast(/no encontrada/i.test(err.message) ? 'Por seguridad, vuelve a iniciar sesión para entrar al panel' : err.message);
@@ -987,11 +985,11 @@ document.addEventListener('keydown', e => { if (!EL || EL.yendo || e.target.matc
 
 // Intro de bienvenida: dura lo mismo que la maqueta aprobada y se puede saltar. Con movimiento reducido se entra de una.
 let RECIEN = false;
-function bienvenida(url){
+function bienvenida(url, desde){
   if (QUIETO) { location.href = url; return; }
   let fue = false;
   const ir = () => { if (fue) return; fue = true; location.href = url; };
-  const boton = document.querySelector('#f-entrar .pri, #f-registro .pri'), r = boton && boton.offsetParent ? boton.getBoundingClientRect() : null;
+  const boton = desde || document.querySelector('#f-entrar .pri, #f-registro .pri'), r = boton && boton.offsetParent ? boton.getBoundingClientRect() : null;
   const abrir = () => { $('intro').hidden = false; setTimeout(() => document.documentElement.classList.add('con-intro'), 2100); };
   if (r && r.width) {
     // Ola amarilla desde el botón (maqueta 7-dic): cubre la pantalla y la bienvenida arranca ya en amarillo.
