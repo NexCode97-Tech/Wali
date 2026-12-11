@@ -638,3 +638,4 @@
 - Ayuda IA: OpenRouter (OPENROUTER_API_KEY, openai/gpt-oss-120b:free) como respaldo de Groq.
 - Prueba del respaldo (Groq forzado a fallar): gemma-4-31b:free daba 429 (saturado); contestó OpenRouter nvidia/nemotron-3-ultra-550b-a55b:free, que queda por defecto. GROQ_MODELO restaurado a openai/gpt-oss-120b.
 - Ayuda: el título de la conversación se queda con pastilla y punto (el usuario descartó la versión sin pastilla).
+- Ayuda: en la lista de conversaciones, el nombre y la hora quedan centrados en la misma fila.
