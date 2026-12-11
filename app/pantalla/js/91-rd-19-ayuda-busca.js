@@ -1,0 +1,24 @@
+/* Rediseño de Wali (maqueta «Wali en vivo», pasado a producción el 11 dic 2026): capa «ayuda-busca». */
+(function(){ const s = document.createElement('style'); s.dataset.rd = "ayuda-busca"; s.textContent = "#ay-panel .ay-busca{display:flex;margin:0 0 10px}\n#ay-panel .ay-busca[hidden]{display:none}\n#ay-panel .ay-busca input{width:100%;height:38px;border:1px solid #e6e1d6;border-radius:12px;padding:0 12px;font:inherit;font-size:14px;background:#fff;color:#1a1028;outline:none;transition:border-color .15s}\n#ay-panel .ay-busca input:focus{border-color:#1a1028}\n#ay-panel .ay-cv{display:grid;grid-template-columns:1fr auto;gap:2px 8px;text-align:left;border:0;background:transparent;border-radius:10px;padding:9px 10px;cursor:pointer;font:inherit;color:#1a1028}\n#ay-panel .ay-cv:hover{background:#f3f0e8}\n#ay-panel .ay-cv.on{background:#fff4c2}\n#ay-panel .ay-cv-t{font-size:13.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}\n#ay-panel .ay-cv-h{font-size:11.5px;color:#7a7368;white-space:nowrap}\n#ay-panel .ay-cv-x{grid-column:1/-1;font-size:12.5px;color:#5b554c;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}\n#ay-panel .ay-cv mark{background:#FFD21F;color:inherit;border-radius:3px;padding:0 1px}\n#ay-panel .ay-lvacio{font-size:13px;color:#7a7368;padding:8px 10px;margin:0}\n#ay-panel [data-ay-lupa][aria-pressed=\"true\"]{background:#1a1028;color:#fff}\n"; document.head.appendChild(s); })();
+// Conversaciones con Wali en la columna izquierda, con búsqueda por nombre o por cualquier palabra de adentro.
+(function(){
+const sinTilde=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+let q='';
+function textoDe(c){const C=window.AY_CONVS;return [c.t].concat((c.items||[]).map(p=>p.y||p.c||p.x||p.s||p.t||(p.g&&C?C.guia(p.g):'')||'')).join(' \n ')}
+function marcar(txt,qq){const t=String(txt||'');if(!qq)return esc(t);const n=sinTilde(t),i=n.indexOf(qq);if(i<0)return esc(t);return esc(t.slice(0,i))+'<mark>'+esc(t.slice(i,i+qq.length))+'</mark>'+esc(t.slice(i+qq.length))}
+function trozo(c,qq){if(!qq)return '';const C=window.AY_CONVS;for(const p of c.items||[]){const t=String(p.y||p.c||p.x||p.s||(p.g&&C?C.guia(p.g):'')||'');const i=sinTilde(t).indexOf(qq);if(i>=0&&sinTilde(c.t).indexOf(qq)<0){const a=Math.max(0,i-24);return (a?'…':'')+marcar(t.slice(a,a+90),qq)}}return ''}
+function cuando(en){const d=new Date(en);if(isNaN(d))return '';const h=new Date();return d.toDateString()===h.toDateString()?d.toLocaleTimeString('es-CO',{hour:'numeric',minute:'2-digit'}):d.toLocaleDateString('es-CO',{day:'numeric',month:'short'})}
+function lista(){const caja=document.querySelector('#ay-panel .ay-lista');const C=window.AY_CONVS;if(!caja||!C)return;
+ const h=C.lista();if(!h){caja.replaceChildren();caja.insertAdjacentHTML('beforeend','<p class="ay-lvacio">Cargando…</p>');C.cargar().then(lista);return}
+ const qq=sinTilde(q.trim()),act=C.actual();
+ const vis=h.filter(c=>!qq||sinTilde(textoDe(c)).includes(qq));
+ caja.replaceChildren();
+ caja.insertAdjacentHTML('beforeend',vis.length?vis.map(c=>'<button type="button" class="ay-cv'+(c.id===act?' on':'')+'" data-ay-conv="'+esc(c.id)+'"><span class="ay-cv-t">'+marcar(c.t||'Conversación',qq)+'</span><span class="ay-cv-h">'+esc(cuando(c.en))+'</span>'+(qq&&trozo(c,qq)?'<span class="ay-cv-x">'+trozo(c,qq)+'</span>':'')+'</button>').join(''):'<p class="ay-lvacio">'+(qq?'Ninguna conversación tiene «'+esc(q.trim())+'».':'Aquí quedan tus conversaciones con Wali.')+'</p>')}
+document.addEventListener('ay:pintado',()=>{const p=document.getElementById('ay-panel');if(!p)return;const b=p.querySelector('.ay-busca');if(b&&b.hidden===false){const i=b.querySelector('input');if(i&&i.value!==q)i.value=q}lista()});
+document.addEventListener('click',e=>{const l=e.target.closest('[data-ay-lupa]');if(!l)return;const p=document.getElementById('ay-panel');if(!p)return;let b=p.querySelector('.ay-busca');
+ if(!b){const top=p.querySelector('.ay-lado-top');if(!top)return;top.insertAdjacentHTML('afterend','<label class="ay-busca" hidden><input type="search" placeholder="Buscar en tus chats" aria-label="Buscar en tus conversaciones con Wali" maxlength="80" autocomplete="off"></label>');b=p.querySelector('.ay-busca')}
+ const abrir=b.hidden;b.hidden=!abrir;l.setAttribute('aria-pressed',String(abrir));const i=b.querySelector('input');if(abrir){i.focus()}else{q='';i.value='';lista()}},true);
+document.addEventListener('input',e=>{if(!e.target.closest||!e.target.closest('#ay-panel .ay-busca'))return;q=e.target.value;lista()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&e.target.closest&&e.target.closest('#ay-panel .ay-busca')){e.stopPropagation();const l=document.querySelector('#ay-panel [data-ay-lupa]');if(l)l.click()}},true);
+})();
+

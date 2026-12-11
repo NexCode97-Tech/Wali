@@ -412,7 +412,10 @@
     const at = document.getElementById('ay-atras'); if (at) at.hidden = A.vista === 'inicio';
     const hb = document.getElementById('ay-hbtn'); if (hb) hb.setAttribute('aria-pressed', String(A.vista === 'historial'));
     pintarFab();
+    document.dispatchEvent(new CustomEvent('ay:pintado'));
   }
+  // La columna izquierda del rediseño (91-rd-05) lista y busca las conversaciones con Wali.
+  window.AY_CONVS = {lista: () => A.hist, cargar: () => cargarHist(), actual: () => (A.conv ? A.conv.id : null), guia: id => { const g = guia(id); return g ? g.t : ''; }};
   // 26-nov (maqueta aprobada «Ayuda en la barra lateral»): el robot ya no flota sobre el CRM. En computador es un botón
   // en la fila de abajo de la barra, junto a Ajustes y con su misma caja (junto a la campana no cabe); con la barra
   // plegada esa fila se apaga y el botón pasa a la columna de íconos, debajo de la campana. En tablet y celular sigue la
