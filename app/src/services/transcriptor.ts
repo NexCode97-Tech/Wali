@@ -1,3 +1,4 @@
+import { logger } from '../utils/logger'
 // Transcriptor de notas de voz. El modelo de Anthropic no recibe audio y Gemini sí: el audio entra, sale texto.
 // Es opcional: sin GEMINI_API_KEY las notas de voz se escuchan pero no se transcriben.
 //
@@ -42,7 +43,34 @@ export async function modelosDisponibles(llave: string): Promise<string[]> {
   return RESPALDO
 }
 
+/** Notas de voz (11-dic): primero Whisper en Groq (gratis y más estable), y Gemini solo si Groq falla. */
 export async function transcribirAudio(audio: Buffer, mime: string): Promise<string> {
+  const llave = process.env.GROQ_API_KEY
+  if (llave) {
+    try {
+      const tipo = mime.split(';')[0] || 'audio/webm'
+      const ext = (tipo.split('/')[1] || 'webm').replace('mpeg', 'mp3').replace('x-m4a', 'm4a').replace('mp4', 'm4a')
+      const fd = new FormData()
+      fd.append('file', new Blob([new Uint8Array(audio)], { type: tipo }), `nota.${ext}`)
+      fd.append('model', process.env.GROQ_MODELO_AUDIO || 'whisper-large-v3-turbo')
+      fd.append('language', 'es')
+      fd.append('response_format', 'json')
+      const r = await fetch('https://api.groq.com/openai/v1/audio/transcriptions', { method: 'POST', headers: { authorization: `Bearer ${llave}` }, body: fd, signal: AbortSignal.timeout(60_000) })
+      if (r.ok) {
+        const texto = String(((await r.json()) as { text?: string }).text ?? '').trim()
+        if (texto) return texto
+        throw new Error('No se entendió el audio')
+      }
+      logger.warn(`[transcriptor] Groq respondió ${r.status}: ${(await r.text().catch(() => '')).slice(0, 200)}`)
+    } catch (e) {
+      if ((e as Error).message === 'No se entendió el audio') throw e
+      logger.warn(`[transcriptor] Groq falló: ${(e as Error).message}`)
+    }
+  }
+  return conGemini(audio, mime)
+}
+
+async function conGemini(audio: Buffer, mime: string): Promise<string> {
   const llave = process.env.GEMINI_API_KEY
   if (!llave) throw new ErrorTranscriptor('Falta GEMINI_API_KEY: las notas de voz no se pueden transcribir')
   const cuerpo = JSON.stringify({
