@@ -178,10 +178,24 @@
     if (p.g) { const g = guia(p.g); return g ? tarjeta(g, !!p.e, (p.o || []).map(guia).filter(Boolean)) : ''; }
     if (p.c !== undefined) { const r = conversar(p.c); return r && r !== 'SOPORTE' ? r : ''; }
     if (p.n !== undefined) return noEntendio(p.n, {lista: (p.o || []).map(guia).filter(Boolean).map(g => ({g}))});
+    if (p.w !== undefined) return respuestaIA(p);
     if (p.s !== undefined) return `<div class="ay-msj bot"><span class="ay-iso pq">${ISO}</span><div class="ay-msj-c">${soporteHTML(p.s)}</div></div>`;
     if (p.f) return formSoporte(p.f);
     if (p.r) return tarjetaSolicitud(p);
     return '';
+  }
+  // La respuesta de Gemini (11-dic): su texto, con listas y **negrilla**, y las guías que propuso para «Llevarme ahí».
+  function respuestaIA(p){
+    const lineas = String(p.w || '').split('\n'), out = []; let ol = [];
+    const neg = t => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+    const cerrar = () => { if (ol.length) { out.push(`<ol>${ol.map(x => `<li>${neg(x)}</li>`).join('')}</ol>`); ol = []; } };
+    for (const l of lineas) { const m = l.match(/^\s*(?:\d+[.)]|[-*•])\s+(.*)$/); if (m) { ol.push(m[1]); continue; } cerrar(); if (l.trim()) out.push(`<p>${neg(l.trim())}</p>`); }
+    cerrar();
+    const gs = (p.o || []).map(guia).filter(g => g && permitida(g));
+    return `<div class="ay-msj bot"><span class="ay-iso pq">${ISO}</span><div class="ay-msj-c">${out.join('')}${gs.length ? `<div class="ay-sug">${gs.map(g => `<button type="button" data-ay-guia="${g.id}">${esc(g.t)}${IC.chev}</button>`).join('')}</div>` : ''}</div></div>`;
+  }
+  function previoIA(){
+    return A.items.slice(-12).map(p => p.y !== undefined ? {yo: true, t: p.y} : p.w !== undefined ? {t: p.w} : p.g && guia(p.g) ? {t: guia(p.g).t + ': ' + (guia(p.g).p || []).join(' ')} : null).filter(Boolean);
   }
   const pasosHTML = p => p.map(x => `<li>${esc(x).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</li>`).join('');
   function relacionadas(g){
@@ -510,6 +524,18 @@
   function preguntar(texto){
     const q = texto.trim(); if (!q) return;
     A.vista = 'chat'; A.items.push({y: q}); A.escribiendo = true; pintar();
+    // Primero Gemini (ayudaIA.ts). Si no hay clave, tarda o falla, sigue el buscador de siempre.
+    const previo = previoIA().slice(0, -1);
+    Promise.race([
+      crmApi('POST', '/crm/ayuda/ia', {q, previo, nombre: String((typeof yo === 'string' && yo) || ''), pantalla: paginaActual()}).then(d => (d && d.ia && d.ia.texto ? d.ia : null), () => null),
+      new Promise(ok => setTimeout(() => ok(null), 11000)),
+    ]).then(ia => {
+      if (!ia) { responderSinIA(q); return; }
+      A.escribiendo = false; A.items.push({w: ia.texto, o: ia.guias || []}); guardarConv(); pintar();
+      if (ia.soporte) abrirFormSoporte();
+    });
+  }
+  function responderSinIA(q){
     const charla = conversar(q);
     // Mientras se ven los puntos, el servidor busca por significado (ayudaSemantica.ts); si tarda o falla, sigue con
     // el buscador de palabras.

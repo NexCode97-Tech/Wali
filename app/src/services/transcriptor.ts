@@ -28,7 +28,7 @@ export function ordenarModelos(nombres: string[]): string[] {
   return sirve.sort((a, b) => grupo(a) - grupo(b) || masNuevo(a, b))
 }
 
-async function modelosDisponibles(llave: string): Promise<string[]> {
+export async function modelosDisponibles(llave: string): Promise<string[]> {
   if (lista && lista.hasta > Date.now()) return lista.modelos
   try {
     const r = await fetch(`${BASE}?pageSize=200`, { headers: { 'x-goog-api-key': llave }, signal: AbortSignal.timeout(10_000) })

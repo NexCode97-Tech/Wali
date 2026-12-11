@@ -6,6 +6,7 @@ import { ValidationError } from '../utils/errors'
 import { leerAjuste, guardarAjuste } from '../services/crm/ajustes'
 import { logger } from '../utils/logger'
 import { buscarPorSignificado } from '../services/crm/ayudaSemantica'
+import { responderAyuda } from '../services/crm/ayudaIA'
 import multer from 'multer'
 import { z } from 'zod'
 import { almacenListo, esUrlDeWali } from '../services/almacen'
@@ -62,6 +63,18 @@ rutasAyudaCrm.post('/ayuda/semantica', limiteBusqueda, asyncHandler(async (req: 
   return ApiResponse.success(res, { guias: await buscarPorSignificado(q) })
 }))
 
+const limiteIA = rateLimit({ windowMs: 60_000, max: 20, standardHeaders: true, legacyHeaders: false })
+// POST /api/crm/ayuda/ia {q, previo, pantalla} → Gemini contesta con las guías (ayudaIA.ts); {ia: null} si no hay.
+rutasAyudaCrm.post('/ayuda/ia', limiteIA, asyncHandler(async (req: Request, res: Response) => {
+  const q = limpio(req.body?.q, 400)
+  if (q.length < 1) throw new ValidationError('Falta la pregunta')
+  const previo = (Array.isArray(req.body?.previo) ? req.body.previo : []).slice(-8)
+    .map((m: unknown) => { const x = (m ?? {}) as Record<string, unknown>; return { yo: x.yo === true, t: limpio(x.t, 1200) } })
+    .filter((m: { t: string }) => m.t)
+  const nombre = limpio(req.body?.nombre, 40).split(' ')[0] ?? ''
+  return ApiResponse.success(res, { ia: await responderAyuda(q, previo, nombre, limpio(req.body?.pantalla, 40)) })
+}))
+
 /* Historial de cada persona (maqueta aprobada «astronauta, volver e historial»): sus últimas 20 conversaciones con la
    ayuda, en el ajuste `_ayudaHist:<persona>`. Solo partes conocidas y con tope: nada de HTML. */
 const ID_GUIA = /^[a-z0-9-]{2,60}$/
@@ -75,6 +88,8 @@ function parteLimpia(p: unknown): Parte | null {
   if (typeof x.c === 'string') return { c: limpio(x.c, 200) }
   if (typeof x.n === 'string') return { n: limpio(x.n, 200), o: ids(x.o) }
   if (typeof x.s === 'string') return { s: limpio(x.s, 200) }
+  // La respuesta de Gemini (ayudaIA.ts): su texto y las guías que propuso.
+  if (typeof x.w === 'string') return { w: (typeof x.w === 'string' ? x.w : '').replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 1200), o: ids(x.o) }
   // La tarjeta de una solicitud de soporte: su número, tema y lo que escribió (las respuestas se traen aparte).
   if (typeof x.r === 'string' && /^S-\d{1,9}$/.test(x.r)) return { r: x.r, t: limpio(x.t, 20), x: limpio(x.x, 200) }
   return null

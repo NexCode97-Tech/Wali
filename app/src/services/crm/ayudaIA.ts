@@ -1,0 +1,74 @@
+import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import vm from 'node:vm'
+import { modelosDisponibles } from '../transcriptor'
+import { logger } from '../../utils/logger'
+
+/**
+ * Ayuda de Wali con Gemini Flash (11-dic, el usuario lo eligió sobre Ollama). Antes el asistente solo comparaba
+ * palabras con las guías y ante un «hola wali» mostraba la primera. Ahora Gemini lee la pregunta, la conversación
+ * y TODAS las guías (pantalla/js/89-ayuda-guias.js) y contesta con sus propias palabras, solo con lo que dicen las
+ * guías, y elige las guías que sirven para que la pantalla muestre «Llevarme ahí». Sin GEMINI_API_KEY, o si Google
+ * falla, devuelve null y la pantalla sigue con su buscador de siempre.
+ */
+type Guia = { id: string; a?: string; t: string; p?: string[]; rol?: string }
+let catalogo: { texto: string; ids: Set<string> } | null = null
+
+function guias() {
+  if (catalogo) return catalogo
+  const codigo = readFileSync(join(process.cwd(), 'pantalla', 'js', '89-ayuda-guias.js'), 'utf8')
+  const ctx: { G?: Guia[] } = {}
+  vm.runInNewContext(`${codigo}\nthis.G = AYUDA_GUIAS;`, ctx, { timeout: 2000 })
+  const gs = ctx.G ?? []
+  catalogo = {
+    texto: gs.map(g => `[${g.id}] ${g.t}${g.rol === 'admin' ? ' (solo administradores)' : ''}\n${(g.p ?? []).map((x, i) => `  ${i + 1}. ${x}`).join('\n')}`).join('\n'),
+    ids: new Set(gs.map(g => g.id)),
+  }
+  return catalogo
+}
+
+const SISTEMA = (nombre: string, pantalla: string) => `Eres Wali, el asistente dentro del CRM Wali. Hablas en español colombiano, de tú, cálido y breve (máximo 90 palabras), sin voseo.
+Respondes preguntas sobre cómo usar Wali usando SOLO la información de las guías de abajo. Si la respuesta no está en las guías, dilo con honestidad y ofrece escribirle al equipo de soporte; nunca inventes botones, pantallas ni funciones.
+Si te saludan o charlan, responde con naturalidad y ofrece ayuda. Si piden algo fuera de Wali, di amablemente que solo ayudas con el CRM.
+Para pasos, usa una lista numerada corta. Puedes marcar nombres de botones o pantallas con **negrilla**. No uses guion largo ni emojis.
+En "guias" pon los id (máximo 3, del más útil al menos) de las guías que llevan a la pantalla correcta; vacío si es charla.
+Si la persona pide hablar con una persona o reportar un error, pon "soporte": true.
+${nombre ? `La persona se llama ${nombre}.` : ''} ${pantalla ? `Está en la pantalla «${pantalla}».` : ''}
+
+GUÍAS DE WALI:
+${guias().texto}`
+
+export type RespuestaIA = { texto: string; guias: string[]; soporte: boolean }
+let modeloBueno: string | null = null
+
+export async function responderAyuda(q: string, previo: { yo: boolean; t: string }[], nombre: string, pantalla: string): Promise<RespuestaIA | null> {
+  const llave = process.env.GEMINI_API_KEY
+  if (!llave) return null
+  const contents = [...previo.slice(-8).map(m => ({ role: m.yo ? 'user' : 'model', parts: [{ text: m.t }] })), { role: 'user', parts: [{ text: q }] }]
+  const cuerpo = JSON.stringify({
+    systemInstruction: { parts: [{ text: SISTEMA(nombre, pantalla) }] },
+    contents,
+    generationConfig: {
+      temperature: 0.4, maxOutputTokens: 900, responseMimeType: 'application/json',
+      responseSchema: { type: 'OBJECT', properties: { texto: { type: 'STRING' }, guias: { type: 'ARRAY', items: { type: 'STRING' } }, soporte: { type: 'BOOLEAN' } }, required: ['texto', 'guias'] },
+    },
+  })
+  const modelos = await modelosDisponibles(llave)
+  const orden = modeloBueno && modelos.includes(modeloBueno) ? [modeloBueno, ...modelos.filter(m => m !== modeloBueno)] : modelos
+  const fin = Date.now() + 9000
+  for (const m of orden.slice(0, 3)) {
+    const resta = fin - Date.now(); if (resta < 1500) break
+    try {
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`, { method: 'POST', headers: { 'x-goog-api-key': llave, 'content-type': 'application/json' }, body: cuerpo, signal: AbortSignal.timeout(resta) })
+      if (!r.ok) { logger.warn(`[CRM ayuda IA] ${m} respondió ${r.status}`); continue }
+      const j = await r.json() as { candidates?: { content?: { parts?: { text?: string }[] } }[] }
+      const crudo = j.candidates?.[0]?.content?.parts?.map(p => p.text ?? '').join('') ?? ''
+      const d = JSON.parse(crudo) as Partial<RespuestaIA>
+      const texto = String(d.texto ?? '').replace(/—/g, ',').trim().slice(0, 1200)
+      if (!texto) continue
+      modeloBueno = m
+      return { texto, guias: (Array.isArray(d.guias) ? d.guias : []).filter(id => typeof id === 'string' && guias().ids.has(id)).slice(0, 3), soporte: d.soporte === true }
+    } catch (e) { logger.warn(`[CRM ayuda IA] ${m} falló: ${(e as Error).message}`) }
+  }
+  return null
+}
