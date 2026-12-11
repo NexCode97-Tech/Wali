@@ -84,7 +84,7 @@ async function conCompatible(rp: Respaldo, q: string, previo: { yo: boolean; t: 
     { role: 'user', content: q },
   ]
   try {
-    const r = await fetch(rp.url, { method: 'POST', headers: { authorization: `Bearer ${llave}`, 'content-type': 'application/json' }, body: JSON.stringify({ model: modelo, messages, temperature: 0.4, max_tokens: 900, response_format: { type: 'json_object' } }), signal: AbortSignal.timeout(ms) })
+    const r = await fetch(rp.url, { method: 'POST', headers: { authorization: `Bearer ${llave}`, 'content-type': 'application/json', ...(rp.nombre === 'OpenRouter' ? { 'HTTP-Referer': 'https://walicrm.com', 'X-Title': 'Wali' } : {}) }, body: JSON.stringify({ model: modelo, messages, temperature: 0.4, max_tokens: 900, response_format: { type: 'json_object' } }), signal: AbortSignal.timeout(ms) })
     if (!r.ok) { logger.warn(`[CRM ayuda IA] ${rp.nombre} ${modelo} respondió ${r.status}`); return null }
     const j = await r.json() as { choices?: { message?: { content?: string } }[] }
     const res = leerRespuesta(j.choices?.[0]?.message?.content ?? '')
