@@ -611,3 +611,4 @@
 - 11 dic 2026 · Selector de destino: bandera USD centrada en su píldora (heredaba margin-top) y píldora de variación del MRR contra el mismo día, hora, minuto y segundo del mes anterior, copiada de «Maquetas Wali» (servidor manda mrrMesPasado y mesPasadoT).
 - 11 dic 2026 · Ingresar con sesión abierta: el servidor entrega la página ya en modo selector (body.eligiendo), así el login no se alcanza a ver detrás de las dos tarjetas.
 - 11 dic 2026 · Al elegir CRM o panel con sesión abierta ya no crece la tarjeta: sale la bienvenida amarilla con la ola desde el botón de la tarjeta elegida.
+- 11 dic 2026 · Push de 176c695 y a85c5af a la rama y a main. Del lienzo «Maquetas Wali» se borraron los 7 tableros ya en producción (selector Mac/iPad/iPhone, login claro Mac/iPad/iPhone e ícono); quedan Login animación y Plataforma. Borrados los artifacts «Ingreso de Wali con el robot» y «Carga de Wali con el robot».
