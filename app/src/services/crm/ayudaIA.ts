@@ -12,7 +12,7 @@ import { logger } from '../../utils/logger'
  * falla, devuelve null y la pantalla sigue con su buscador de siempre.
  */
 type Guia = { id: string; a?: string; t: string; p?: string[]; rol?: string }
-let catalogo: { texto: string; ids: Set<string> } | null = null
+let catalogo: { texto: string; ids: Set<string>; bloques: { id: string; texto: string; palabras: Set<string> }[] } | null = null
 
 function guias() {
   if (catalogo) return catalogo
@@ -20,14 +20,23 @@ function guias() {
   const ctx: { G?: Guia[] } = {}
   vm.runInNewContext(`${codigo}\nthis.G = AYUDA_GUIAS;`, ctx, { timeout: 2000 })
   const gs = ctx.G ?? []
-  catalogo = {
-    texto: gs.map(g => `[${g.id}] ${g.t}${g.rol === 'admin' ? ' (solo administradores)' : ''}\n${(g.p ?? []).map((x, i) => `  ${i + 1}. ${x}`).join('\n')}`).join('\n'),
-    ids: new Set(gs.map(g => g.id)),
-  }
+  const bloques = gs.map(g => {
+    const texto = `[${g.id}] ${g.t}${g.rol === 'admin' ? ' (solo administradores)' : ''}\n${(g.p ?? []).map((x, i) => `  ${i + 1}. ${x}`).join('\n')}`
+    return { id: g.id, texto, palabras: palabrasDe(`${g.t} ${g.a ?? ''} ${(g.p ?? []).join(' ')}`) }
+  })
+  catalogo = { texto: bloques.map(b => b.texto).join('\n'), ids: new Set(gs.map(g => g.id)), bloques }
   return catalogo
 }
 
-const SISTEMA = (nombre: string, pantalla: string) => `Eres Wali, el asistente dentro del CRM Wali. Hablas en español colombiano, de tú, cálido y breve (máximo 90 palabras), sin voseo.
+const palabrasDe = (t: string) => new Set(t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/[^a-z0-9ñ]+/).filter(w => w.length > 3))
+
+/** Para los respaldos con límite de tamaño (la capa gratis de Groq): solo las guías que más se parecen a la conversación. */
+function guiasCercanas(consulta: string, cuantas = 25) {
+  const q = palabrasDe(consulta)
+  return guias().bloques.map(b => ({ b, n: [...q].filter(w => b.palabras.has(w)).length })).sort((x, y) => y.n - x.n).slice(0, cuantas).map(x => x.b.texto).join('\n')
+}
+
+const SISTEMA = (nombre: string, pantalla: string, textoGuias?: string) => `Eres Wali, el asistente dentro del CRM Wali. Hablas en español colombiano, de tú, cálido y breve (máximo 90 palabras), sin voseo.
 Respondes preguntas sobre cómo usar Wali usando SOLO la información de las guías de abajo. Si la respuesta no está en las guías, dilo con honestidad y ofrece escribirle al equipo de soporte; nunca inventes botones, pantallas ni funciones.
 Si te saludan o charlan, responde con naturalidad y ofrece ayuda. Si piden algo fuera de Wali, di amablemente que solo ayudas con el CRM.
 Para pasos, usa una lista numerada corta. Puedes marcar nombres de botones o pantallas con **negrilla**. No uses guion largo ni emojis.
@@ -36,7 +45,7 @@ Si la persona pide hablar con una persona o reportar un error, pon "soporte": tr
 ${nombre ? `La persona se llama ${nombre}.` : ''} ${pantalla ? `Está en la pantalla «${pantalla}».` : ''}
 
 GUÍAS DE WALI:
-${guias().texto}`
+${textoGuias ?? guias().texto}`
 
 export type RespuestaIA = { texto: string; guias: string[]; soporte: boolean }
 let modeloBueno: string | null = null
@@ -69,7 +78,7 @@ async function conCompatible(rp: Respaldo, q: string, previo: { yo: boolean; t: 
   const llave = rp.llave, modelo = rp.modelo
   if (!llave || ms < 1500) return null
   const messages = [
-    { role: 'system', content: SISTEMA(nombre, pantalla) + '\n\nResponde SOLO con un objeto JSON: {"texto": string, "guias": string[], "soporte": boolean}.' },
+    { role: 'system', content: SISTEMA(nombre, pantalla, guiasCercanas([q, ...previo.slice(-4).map(m => m.t)].join(' '))) + '\n\nResponde SOLO con un objeto JSON: {"texto": string, "guias": string[], "soporte": boolean}.' },
     ...previo.slice(-8).map(m => ({ role: m.yo ? 'user' : 'assistant', content: m.t })),
     { role: 'user', content: q },
   ]
