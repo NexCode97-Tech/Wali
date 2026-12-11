@@ -625,3 +625,4 @@
 - /api/auth/elegir con Cache-Control no-store: la tarjeta del panel podía salir bloqueada con el pase vigente.
 - Intro: el punto naranja del logo se apagaba de golpe (0,12 s) al pasar a la W; ahora se desvanece en 0,6 s. Verificado en producción con la cuenta de NexCode97: tarjetas, panel y llegada al CRM sin parpadeo final.
 - Difusiones: aceptan plantillas con imagen, video, GIF o documento de encabezado usando el archivo guardado con la plantilla (plantillasMedia), el mismo del chat. Caso del cliente con «Bono navideño (imagen)».
+- Ayuda: el aviso «Conversación borrada» sale centrado en todo el modal, no en la columna derecha.
