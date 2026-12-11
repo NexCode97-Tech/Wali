@@ -15,6 +15,10 @@
 .brand .mc-campana .n{position:absolute;top:2px;right:1px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#dc2626;color:#fff;font-size:10.5px;font-weight:600;line-height:16px;text-align:center}
 .brand .mc-campana .n[hidden]{display:none}
 .app.cj-abierto .brand .mc-campana + .cj-cerrar{margin-left:0}
+/* Con la barra clara (Liquid Glass) la campana va del color de la barra, como el botón de plegar (aprobado 11-dic) */
+#cj-nav.nav .brand .mc-campana{color:#2a2a33!important;border-radius:12px}
+#cj-nav.nav .brand .mc-campana:hover,#cj-nav.nav .brand .mc-campana[aria-expanded="true"]{background:#fff!important;box-shadow:0 6px 16px -8px rgba(20,20,30,.25)}
+#cj-nav.nav .brand .mc-campana .n{color:#fff!important}
 .nav .me .cu-fila.mc-cuenta{margin:-4px;padding:4px;border-radius:9px;cursor:pointer}
 .nav .me .cu-fila.mc-cuenta:hover,.nav .me .cu-fila.mc-cuenta[aria-expanded="true"]{background:#f1f4f9}
 .nav .me .cu-fila.mc-cuenta:focus-visible{outline:2px solid #0b0b10;outline-offset:1px}
