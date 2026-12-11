@@ -345,7 +345,7 @@
   function guardarConv(){
     if (!A.items.length) return;
     if (!A.conv) A.conv = {id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), en: new Date().toISOString()};
-    A.conv.items = A.items.filter(p => !p.f).slice(-40); A.conv.t = titulo(A.items).slice(0, 80); A.conv.en = new Date().toISOString();
+    A.conv.items = A.items.filter(p => !p.f).slice(-40); if (!A.conv.tm) A.conv.t = titulo(A.items).slice(0, 80); A.conv.en = new Date().toISOString();
     const lista = (A.hist || []).filter(c => c.id !== A.conv.id); lista.unshift({...A.conv}); A.hist = lista.slice(0, 20);
     clearTimeout(guardarT); guardarT = setTimeout(() => crmApi('PUT', '/crm/ayuda/historial', {convs: A.hist}).catch(() => { /* se reintenta con el próximo mensaje */ }), 800);
   }
@@ -429,7 +429,9 @@
     document.dispatchEvent(new CustomEvent('ay:pintado'));
   }
   // La columna izquierda del rediseño (91-rd-05) lista y busca las conversaciones con Wali.
-  window.AY_CONVS = {lista: () => A.hist, cargar: () => cargarHist(), actual: () => (A.conv ? A.conv.id : null), guia: id => { const g = guia(id); return g ? g.t : ''; }};
+  window.AY_CONVS = {lista: () => A.hist,
+    renombrar: (id, t) => { const c = (A.hist || []).find(x => x.id === id); t = String(t || '').trim().slice(0, 80); if (!c || !t || t === c.t) return; c.t = t; c.tm = true; if (A.conv && A.conv.id === id) { A.conv.t = t; A.conv.tm = true; } guardarHistYa(); },
+    borrar: id => borrarConv(id), cargar: () => cargarHist(), actual: () => (A.conv ? A.conv.id : null), guia: id => { const g = guia(id); return g ? g.t : ''; }};
   // 26-nov (maqueta aprobada «Ayuda en la barra lateral»): el robot ya no flota sobre el CRM. En computador es un botón
   // en la fila de abajo de la barra, junto a Ajustes y con su misma caja (junto a la campana no cabe); con la barra
   // plegada esa fila se apaga y el botón pasa a la columna de íconos, debajo de la campana. En tablet y celular sigue la
@@ -607,7 +609,7 @@
     if (g('data-ay-htodo', () => { A.hTodo = true; A.hBorrar = null; pintar(); const b = document.querySelector('[data-ay-htodook]'); if (b) b.focus(); })) return;
     if (g('data-ay-htodook', () => borrarTodo())) return;
     if (g('data-ay-deshacer', () => deshacerBorrado())) return;
-    if (g('data-ay-conv', id => { const c = (A.hist || []).find(x => x.id === id); if (!c) return; A.conv = {id: c.id, en: c.en}; A.items = (c.items || []).slice(); A.vista = 'chat'; pintar(); })) return;
+    if (g('data-ay-conv', id => { const c = (A.hist || []).find(x => x.id === id); if (!c) return; A.conv = {id: c.id, en: c.en, t: c.t, tm: c.tm}; A.items = (c.items || []).slice(); A.vista = 'chat'; pintar(); })) return;
     if (g('data-ay-ir', id => { const x = guia(id); if (x) llevar(x); })) return;
     if (g('data-ay-util', v => {
       const [id, si] = v.split('|'), caja = t.closest('[data-ay-utilde]');

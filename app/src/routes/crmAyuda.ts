@@ -105,6 +105,7 @@ rutasAyudaCrm.put('/ayuda/historial', limite, asyncHandler(async (req: Request, 
   const convs = entrada.map((c: Record<string, unknown>) => ({
     id: limpio(c?.id, 40), t: limpio(c?.t, 80), en: typeof c?.en === 'string' && !Number.isNaN(Date.parse(c.en)) ? c.en : new Date().toISOString(),
     items: (Array.isArray(c?.items) ? c.items : []).slice(-40).map(parteLimpia).filter(Boolean),
+    ...(c?.tm === true ? { tm: true } : {}),
   })).filter((c: { id: string; items: unknown[] }) => c.id && c.items.length)
   await guardarAjuste(claveHist(req), { convs }, req.userId)
   return ApiResponse.success(res, { ok: true })
