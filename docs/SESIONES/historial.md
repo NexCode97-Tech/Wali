@@ -614,3 +614,4 @@
 - 11 dic 2026 · Push de 176c695 y a85c5af a la rama y a main. Del lienzo «Maquetas Wali» se borraron los 7 tableros ya en producción (selector Mac/iPad/iPhone, login claro Mac/iPad/iPhone e ícono); quedan Login animación y Plataforma. Borrados los artifacts «Ingreso de Wali con el robot» y «Carga de Wali con el robot».
 - 11 dic 2026 · Bienvenida amarilla sin botón «Saltar».
 - 11 dic 2026 · Al iniciar sesión, el login se va primero y las dos tarjetas aparecen después ya llenas (sin el instante con ambos encima).
+- 11 dic 2026 · Push de 5e45892 y 344ddd0 (en producción). Borrado el lienzo «Maquetas Wali» por pedido del usuario: el borrador es «Wali en vivo». En «Wali en vivo» ahora cada equipo arranca en la página web → login de producción actual → «¿A dónde vas hoy?» → bienvenida → CRM, con datos de demostración, y lleva la propuesta de la campana con el color de la barra clara (pendiente de aprobar).
