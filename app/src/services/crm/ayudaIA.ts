@@ -93,12 +93,12 @@ async function conCompatible(rp: Respaldo, q: string, previo: { yo: boolean; t: 
 }
 
 export async function responderAyuda(q: string, previo: { yo: boolean; t: string }[], nombre: string, pantalla: string): Promise<RespuestaIA | null> {
-  const inicio = Date.now()
-  const g = await conGemini(q, previo, nombre, pantalla)
-  return g ?? conRespaldos(q, previo, nombre, pantalla, inicio + 14000)
+  // Gemini queda solo para transcribir audios (11-dic, decisión del usuario): la ayuda va con Groq y, de respaldo, Ollama.
+  return conRespaldos(q, previo, nombre, pantalla, Date.now() + 14000)
 }
 
-async function conGemini(q: string, previo: { yo: boolean; t: string }[], nombre: string, pantalla: string): Promise<RespuestaIA | null> {
+// Sin uso desde el 11-dic (la ayuda ya no usa Gemini); se deja por si se vuelve a activar.
+export async function conGemini(q: string, previo: { yo: boolean; t: string }[], nombre: string, pantalla: string): Promise<RespuestaIA | null> {
   const llave = process.env.GEMINI_API_KEY
   if (!llave) return null
   const contents = [...previo.slice(-8).map(m => ({ role: m.yo ? 'user' : 'model', parts: [{ text: m.t }] })), { role: 'user', parts: [{ text: q }] }]
