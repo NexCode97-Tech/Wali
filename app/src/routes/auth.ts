@@ -87,6 +87,7 @@ router.post('/logout', (_req: Request, res: Response) => {
 const limitePanel = rateLimit({ windowMs: 15 * 60_000, max: 30, standardHeaders: true, legacyHeaders: false })
 // Lo que se ve en cada lado de la pantalla dividida: un vistazo real del CRM de la persona y del panel.
 router.get('/elegir', limitePanel, asyncHandler(async (req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store') // la tarjeta del panel debe reflejar el pase de ahora, no una copia vieja
   const u = await operadorDeSesion(req)
   if (!u) return res.status(404).json({ success: false, error: 'Ruta no encontrada' })
   const espacioId = await espacioDeUsuario(u.id)

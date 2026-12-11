@@ -622,3 +622,4 @@
 ### 11 dic 2026 · parpadeo tras la bienvenida y cara del robot
 - Al terminar la bienvenida amarilla ya no pasa por gris ni por la carga negra: entrar.html marca `wali-tras-intro`, el marco y la carga del CRM siguen en amarillo y se desvanecen sobre el CRM.
 - El astronauta del asistente (botón flotante, panel y barra lateral) se cambió por la cara del robot Wali.
+- /api/auth/elegir con Cache-Control no-store: la tarjeta del panel podía salir bloqueada con el pase vigente.
