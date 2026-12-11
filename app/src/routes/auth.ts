@@ -104,7 +104,7 @@ router.get('/elegir', limitePanel, asyncHandler(async (req: Request, res: Respon
   return ApiResponse.success(res, {
     nombre: (u.nombre ?? u.email).split(' ')[0],
     crm: { espacio: espacio?.nombre ?? '', abiertas, recientes: recientes.map(c => ({ id: c.id, nombre: c.contacto.nombre?.trim() || c.contacto.telefono || 'Cliente', sinLeer: c.noLeidos })) },
-    panel: r ? { mrr: r.mrr, serie: r.serie.map(p => p.mrr), empresas, soporte, cupones } : null,
+    panel: r ? { mrr: r.mrr, mrrMesPasado: r.mrrMesPasado, mesPasadoT: r.mesPasadoT, serie: r.serie.map(p => p.mrr), empresas, soporte, cupones } : null,
   })
 }))
 router.post('/panel', limitePanel, asyncHandler(async (req: Request, res: Response) => {

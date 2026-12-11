@@ -95,6 +95,11 @@ export async function resumenPanel(rango: Rango) {
   const serie = puntos.map(p => ({ t: new Date(p.t).toISOString(), mrr: foto(datos, p.t).mrr }))
   const desde = puntos[0].t
   const hoy = foto(datos, ahora), antes = foto(datos, desde)
+  // El mismo segundo del mes anterior (día, hora, minuto y segundo): la comparación justa del MRR.
+  const mismo = new Date(ahora), dia = mismo.getDate()
+  mismo.setDate(1); mismo.setMonth(mismo.getMonth() - 1)
+  mismo.setDate(Math.min(dia, new Date(mismo.getFullYear(), mismo.getMonth() + 1, 0).getDate()))
+  const mesPasado = foto(datos, mismo.getTime())
   const mov = movimiento(datos, desde, ahora)
 
   // Pruebas que terminaron en los últimos 90 días y cuántas pasaron a pagar.
@@ -118,7 +123,7 @@ export async function resumenPanel(rango: Rango) {
 
   return {
     rango, serie,
-    mrr: hoy.mrr, mrrAntes: antes.mrr,
+    mrr: hoy.mrr, mrrAntes: antes.mrr, mrrMesPasado: mesPasado.mrr, mesPasadoT: mismo.toISOString(),
     pagan: hoy.porCuenta.size, paganAntes: antes.porCuenta.size,
     nuevasEnRango: mov.cuentasNuevas, mrrNuevo: mov.nuevas + mov.suben,
     conversion: pruebas.length ? convertidas.length / pruebas.length : null,
