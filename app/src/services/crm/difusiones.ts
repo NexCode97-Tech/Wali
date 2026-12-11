@@ -10,6 +10,7 @@ import { idDeNombre, nombreDe } from './usuarios'
 import { avisar } from '../notificaciones'
 import { avisarLideres } from './avisosCrm'
 import { waConfigurado } from './whatsapp'
+import { VARIABLES_AUTOMATICAS, valoresVariables } from './variables'
 import { buscarPlantilla, equiposDeLineas, plantillaEnEquipo, variablesDe, type PlantillaMeta } from './plantillas'
 import { equipoRespaldo } from './equipos'
 
@@ -53,7 +54,7 @@ const DIAS_MISMA_PLANTILLA = 7
 const ENTRE_LOTES_MS = 55_000
 export const MOTIVO_CREADA = 'Creada por una difusión'
 /** Las variables que la difusión llena sola por cada contacto (igual que whatsapp.ts). */
-const VARIABLES_OK = new Set(['nombre', 'asesor', 'producto'])
+const VARIABLES_OK = VARIABLES_AUTOMATICAS
 
 export type EstadoNombre = 'cola' | 'enviando' | 'pausada' | 'terminada' | 'error'
 export interface EstadoDifusion {
@@ -238,7 +239,7 @@ async function revisarPlantilla(linea: CrmLinea, nombre: string): Promise<InfoPl
     }
   }
   if (faltan.size) {
-    return { ok: false, estado: 'error', motivo: `la plantilla «${nombre}» necesita ${[...faltan].join(', ')} y la difusión solo llena {{nombre}}, {{asesor}} y {{producto}} por cada contacto. Usa otra plantilla` }
+    return { ok: false, estado: 'error', motivo: `la plantilla «${nombre}» necesita ${[...faltan].join(', ')} y la difusión solo llena las variables que Wali conoce de cada contacto (nombre, teléfono, correo, ciudad, producto, etapa, asesor, empresa y fechas). Usa otra plantilla` }
   }
   return { ok: true, texto: [cabecera, cuerpo].filter(Boolean).join('\n') }
 }
@@ -248,7 +249,7 @@ const rellenar = (texto: string, valores: Record<string, string>) =>
 
 // ─── Audiencia ───────────────────────────────────────────────────────────────
 
-const SEL_CONTACTO = { id: true, nombre: true, telefono: true, waUid: true, noContactar: true, rne: true, autorizacion: true, campos: true } as const
+const SEL_CONTACTO = { id: true, nombre: true, telefono: true, correo: true, etapa: true, waUid: true, noContactar: true, rne: true, autorizacion: true, campos: true } as const
 type ContactoDif = Prisma.CrmContactoGetPayload<{ select: typeof SEL_CONTACTO }>
 
 function puedeRecibir(k: ContactoDif, rneOn: boolean): boolean {
@@ -335,8 +336,7 @@ async function conversacionPara(contactoId: number, linea: CrmLinea, ctx: Contex
 
 async function enviarA(k: ContactoDif, d: Difusion, linea: CrmLinea, texto: string, autorId: string | null, ctx: Contexto) {
   const conv = await conversacionPara(k.id, linea, ctx)
-  const asesor = primerNombre(await nombreDe(conv.asignadoId ?? autorId))
-  const out = rellenar(texto, { nombre: primerNombre(k.nombre), asesor, producto: txt(obj(k.campos).producto) })
+  const out = rellenar(texto, await valoresVariables(k, conv.asignadoId ?? autorId))
   await guardarMensaje(conv.id, { out, plantilla: txt(d.t), difusion: d.id, by: txt(d.por) || null }, { autorId, por: null })
   // Una difusión no es la respuesta del asesor: si el cliente esperaba respuesta, sigue esperando.
   if (conv.esperaDesde || conv.noLeidos) {

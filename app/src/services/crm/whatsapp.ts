@@ -8,6 +8,7 @@ import { AppError } from '../../utils/errors'
 import { emitirMsg } from './tiempoReal'
 import { nombreDe } from './usuarios'
 import { telDigitos } from './formas'
+import { valoresVariables } from './variables'
 import { buscarPlantilla, plantillaEnEquipo, variablesDe, type PlantillaMeta } from './plantillas'
 import { credDeLinea, hayWhatsapp, type CredMeta } from './credenciales'
 import { leerAjuste } from './ajustes'
@@ -508,7 +509,7 @@ export function opcionesLista(lista: Json): OpcionLista[] {
 
 type MsgConTodo = CrmMensaje & {
   conversacion: { id: number; canal: string; asignadoId: string | null; ultimoEntranteAt: Date | null; contactoId: number; lineaId: string | null; equipo: string | null
-    contacto: { nombre: string | null; telefono: string | null; waUid: string | null; campos: unknown }
+    contacto: { nombre: string | null; telefono: string | null; correo: string | null; etapa: string | null; waUid: string | null; campos: unknown }
     linea: { phoneNumberId: string; wabaId: string; conexionId: string | null } | null }
 }
 
@@ -523,7 +524,7 @@ async function valorVariable(nombre: string, m: MsgConTodo, datos: Json): Promis
     case 'asesor': return primerNombre(await nombreDe(c.asignadoId ?? m.autorId))
     case 'producto': return txt(obj(c.contacto.campos).producto)
     case 'enlace': return txt(obj(datos.link).url)
-    default: return ''
+    default: return (await valoresVariables(c.contacto, c.asignadoId ?? m.autorId))[nombre] ?? ''
   }
 }
 

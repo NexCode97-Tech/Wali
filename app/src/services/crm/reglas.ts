@@ -14,6 +14,7 @@ import { configReparto, miembrosDe, repartirA } from './reparto'
 import { equipoDeConv, leerEquipos, equipoRespaldo } from './equipos'
 import { alcanceDePersona } from './alcance'
 import { fichaDeContacto } from './fichaExterna'
+import { valoresVariables } from './variables'
 import { buscarPlantilla, plantillaEnEquipo, variablesDe } from './plantillas'
 import { waConfigurado } from './whatsapp'
 import { agenteIniciar } from './agenteIA'
@@ -727,16 +728,10 @@ async function enviar(ctx: Ctx, c: Conv, datos: Json, tras?: string): Promise<Cr
 }
 
 async function valoresDe(ctx: Ctx, c: Conv): Promise<Record<string, string>> {
-  const v: Record<string, string> = {}
-  const nombre = primerNombre(c.contacto.nombre)
-  const asesor = primerNombre(await nombreDe(c.asignadoId))
-  const producto = txt(ctx.datos.producto) || txt(obj(c.contacto.campos).producto)
-  const enlace = txt(ctx.datos.enlace)
-  if (nombre) v.nombre = nombre
-  if (asesor) v.asesor = asesor
-  if (producto) v.producto = producto
-  if (enlace) v.enlace = enlace
-  return v
+  const extra: Record<string, string> = {}
+  if (txt(ctx.datos.producto)) extra.producto = txt(ctx.datos.producto)
+  if (txt(ctx.datos.enlace)) extra.enlace = txt(ctx.datos.enlace)
+  return valoresVariables(c.contacto, c.asignadoId, extra)
 }
 const rellenar = (texto: string, valores: Record<string, string>) => texto.replace(/\{\{\s*([^{}\s]+)\s*\}\}/g, (todo, k: string) => valores[k] || todo)
 
