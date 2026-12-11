@@ -595,3 +595,4 @@
 - 11 dic 2026 · v121: «Sin conectar» suma el texto «Ver más canales», que abre la página completa de Canales.
 - 11 dic 2026 · v122: el botón «Borrar» de la habilidad pasa a fondo rojo con texto blanco.
 - 11 dic 2026 · v123: los botones «Desconectar» de Integraciones y del motor de IA pasan a fondo rojo con texto blanco.
+- 11 dic 2026 · Push de todo: rama claude/inspiring-franklin-yl578i y main en 551cbb5 (API completa de agentes, «que se sienta humano», historial). tsc sin errores. El rediseño sigue solo en la maqueta.
