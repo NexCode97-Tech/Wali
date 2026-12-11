@@ -5,7 +5,7 @@
   var reducir=matchMedia('(prefers-reduced-motion: reduce)').matches;
   // 1. Entrada desde la bienvenida
   if(!reducir){
-    var b=document.createElement('div');b.id='lg-boot';var im=document.createElement('img');im.src='__BASE__/img/wali-512.png';im.alt='';b.append(im);
+    var b=document.createElement('div');b.id='lg-boot';var im=document.createElement('img');im.src='__BASE__/img/wali-512.png';im.alt='';if(!document.documentElement.classList.contains('tras-intro'))b.append(im); /* Viniendo de la bienvenida el logo ya se vio: sin la W otra vez (11-dic) */
     document.body.append(b);document.body.classList.add('lg-llega');
     setTimeout(function(){b.remove();document.body.classList.remove('lg-llega')},1700);
   }
