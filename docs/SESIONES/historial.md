@@ -645,3 +645,4 @@
 - 11-dic: «Por responder / Respondidas» ahora desliza la pastilla negra: el botón activo pintaba su fondo negro encima (regla más fuerte) y respPintar rehacía los botones; ahora solo se actualizan.
 - 11-dic: ícono de la app con la «w» más grande (57 % del ancho), centrada exacta; versión ?v=3.
 - 11-dic: saludo «Hola, … ¿A dónde vas hoy?» del selector más pequeño (22/24/28 px y clamp 18–24 en celular), en la maqueta.
+- 11-dic: ajustes del modal de ayuda (sin pastilla «Ayuda de Wali», saludo más arriba, título de la conversación) ahora en todos los equipos, no solo escritorio; probado en producción con iPhone simulado.
