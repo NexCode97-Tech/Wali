@@ -62,7 +62,9 @@ async function conOllama(q: string, previo: { yo: boolean; t: string }[], nombre
     const r = await fetch('https://ollama.com/v1/chat/completions', { method: 'POST', headers: { authorization: `Bearer ${llave}`, 'content-type': 'application/json' }, body: JSON.stringify({ model: modelo, messages, temperature: 0.4, max_tokens: 900, response_format: { type: 'json_object' } }), signal: AbortSignal.timeout(ms) })
     if (!r.ok) { logger.warn(`[CRM ayuda IA] Ollama ${modelo} respondió ${r.status}`); return null }
     const j = await r.json() as { choices?: { message?: { content?: string } }[] }
-    return leerRespuesta(j.choices?.[0]?.message?.content ?? '')
+    const res = leerRespuesta(j.choices?.[0]?.message?.content ?? '')
+    if (res) logger.info(`[CRM ayuda IA] contestó Ollama ${modelo}`)
+    return res
   } catch (e) { logger.warn(`[CRM ayuda IA] Ollama ${modelo} falló: ${(e as Error).message}`); return null }
 }
 
@@ -97,6 +99,7 @@ async function conGemini(q: string, previo: { yo: boolean; t: string }[], nombre
       const res = leerRespuesta(crudo)
       if (!res) continue
       modeloBueno = m
+      logger.info(`[CRM ayuda IA] contestó ${m}`)
       return res
     } catch (e) { logger.warn(`[CRM ayuda IA] ${m} falló: ${(e as Error).message}`) }
   }
