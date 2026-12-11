@@ -618,3 +618,7 @@
 - 11 dic 2026 · Producción: al iniciar sesión el login ya no salta al centro; toda la pantalla se aleja y desvanece junta antes de las dos tarjetas (aprobado en «Wali en vivo»).
 - 11 dic 2026 · Producción: campana de avisos con el color de la barra clara (#2a2a33) y fondo blanco al pasar el cursor, aprobada en «Wali en vivo». En el borrador se agregó la campana y el logo que lleva a «¿A dónde vas hoy?».
 - 11 dic 2026 · Difusiones vacía rediseñada (aprobada en «Wali en vivo»): chat de WhatsApp con la plantilla llegando a varios nombres, tres requisitos con el estado real (línea, plantillas, público) y un solo botón que lleva a lo que falte.
+
+### 11 dic 2026 · parpadeo tras la bienvenida y cara del robot
+- Al terminar la bienvenida amarilla ya no pasa por gris ni por la carga negra: entrar.html marca `wali-tras-intro`, el marco y la carga del CRM siguen en amarillo y se desvanecen sobre el CRM.
+- El astronauta del asistente (botón flotante, panel y barra lateral) se cambió por la cara del robot Wali.

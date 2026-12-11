@@ -71,8 +71,8 @@
   .ay{bottom:16px!important;height:min(620px,calc(100dvh - 32px))!important}
   .nav-ay{display:flex;align-items:center;gap:12px;flex:none;width:100%;padding:10px 12px;border:1px solid rgba(255,210,31,.35);border-radius:12px;background:rgba(255,210,31,.08);color:inherit;font:inherit;text-align:left;cursor:pointer;transition:background .16s,transform .14s cubic-bezier(.23,1,.32,1)}
   .nav-ay:hover{background:rgba(255,210,31,.14)}.nav-ay:active{transform:scale(.98)}
-  .nav-ay-av{position:relative;width:38px;height:38px;border-radius:50%;background:#FFD21F;display:grid;place-items:center;flex:none;overflow:hidden}
-  .nav-ay-av svg{width:34px;height:34px;margin-top:4px}
+  .nav-ay-av{position:relative;width:38px;height:38px;display:grid;place-items:center;flex:none}
+  .nav-ay-av svg{width:32px;height:32px}
   .nav-ay-tx{flex:1;min-width:0}.nav-ay b{display:block;font-size:13.5px;font-weight:600}.nav-ay small{display:block;font-size:12px;opacity:.7}
   .nav-ay-n{min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#dc2626;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
 }

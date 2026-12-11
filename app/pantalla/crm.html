@@ -1,6 +1,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="__BASE__/vigia.js"></script>
 <title>Mi bandeja · Wali</title>
+<script>try{if(sessionStorage.getItem('wali-tras-intro')){document.documentElement.className+=' tras-intro';sessionStorage.removeItem('wali-tras-intro')}}catch(e){}</script>
 <link rel="icon" type="image/png" sizes="32x32" href="__BASE__/img/wali-32.png">
 <link rel="apple-touch-icon" href="__BASE__/img/wali-app-180.png">
 <link rel="manifest" href="__BASE__/manifest.webmanifest">
@@ -1164,6 +1165,8 @@ h4 .marca.mini{margin-right:2px}
 /* Carga inicial de wali (7-oct): sale al entrar y al recargar; se quita al llegar los datos (wCargaFin). */
 .w-carga{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#17140F;transition:opacity .45s cubic-bezier(.22,1,.36,1)}
 .w-carga.fuera{opacity:0;pointer-events:none}
+/* Viniendo de la bienvenida amarilla (11-dic): la carga sigue en amarillo y sin la burbuja, y se desvanece sobre el CRM; sin pasar por negro. */
+html.tras-intro{background:#FFD21F}html.tras-intro .w-carga{background:#FFD21F}html.tras-intro .w-carga .c-centro{visibility:hidden}
 .w-carga .c-centro{display:flex;flex-direction:column;align-items:center;gap:22px}
 .w-carga .c-burbuja{width:64px;height:64px;animation:wc-entra .7s cubic-bezier(.22,1,.36,1) both,wc-respira 2.4s ease-in-out .7s infinite}
 .w-carga .c-burbuja svg{width:100%;height:100%;display:block;overflow:visible}

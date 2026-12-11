@@ -1,6 +1,8 @@
 <!doctype html>
 <html lang="es">
 <head>
+<script>try{if(sessionStorage.getItem('wali-tras-intro'))document.documentElement.className+=' tras-intro'}catch(e){}</script>
+<style>/* Tras la bienvenida amarilla el fondo sigue amarillo hasta que el CRM pinta: sin pasar por gris (11-dic) */html.tras-intro,html.tras-intro body{background:#FFD21F}</style>
 <meta charset="utf-8">
 <script src="__BASE__/vigia.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -276,5 +278,6 @@ $('f-clave').addEventListener('submit', async e => {
 });
 $('b-salir').addEventListener('click', async () => { try { await fetch('__BASE__/api/auth/logout', {method: 'POST', credentials: 'same-origin'}); } finally { location.href = '__BASE__/entrar'; } });
 </script>
+<script>/* Quita el amarillo de la bienvenida cuando el CRM ya pintó (11-dic) */addEventListener('load',function(){setTimeout(function(){document.documentElement.classList.remove('tras-intro')},1500)})</script>
 </body>
 </html>

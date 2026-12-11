@@ -1002,7 +1002,7 @@ let RECIEN = false;
 function bienvenida(url, desde){
   if (QUIETO) { location.href = url; return; }
   let fue = false;
-  const ir = () => { if (fue) return; fue = true; location.href = url; };
+  const ir = () => { if (fue) return; fue = true; try { sessionStorage.setItem('wali-tras-intro', '1'); } catch {} location.href = url; };
   const boton = desde || document.querySelector('#f-entrar .pri, #f-registro .pri'), r = boton && boton.offsetParent ? boton.getBoundingClientRect() : null;
   const abrir = () => { $('intro').hidden = false; setTimeout(() => document.documentElement.classList.add('con-intro'), 2100); };
   if (r && r.width) {
