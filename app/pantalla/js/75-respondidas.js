@@ -37,6 +37,9 @@ function respPintar(){
   if (!s) { tabs.insertAdjacentHTML('afterend', '<div class="rp-seg" role="group" aria-label="Por responder o respondidas"></div>'); s = document.querySelector('.rp-seg'); }
   s.hidden = !respActivo(); if (s.hidden) return;
   const base = visiblesSinResp(), por = base.filter(respEsPor).length;
+  // Si los botones ya están, solo se actualizan: rehacerlos borraba la pastilla que se desliza y el cambio salía de golpe.
+  const bp = s.querySelector('[data-rp="por"]'), br = s.querySelector('[data-rp="resp"]');
+  if (bp && br) { bp.setAttribute('aria-pressed', String(st.resp === 'por')); br.setAttribute('aria-pressed', String(st.resp === 'resp')); bp.querySelector('.n').textContent = por; br.querySelector('.n').textContent = base.length - por; return; }
   s.replaceChildren();
   s.insertAdjacentHTML('beforeend', `<button type="button" data-rp="por" aria-pressed="${st.resp === 'por'}">Por responder<span class="n">${por}</span></button><button type="button" data-rp="resp" aria-pressed="${st.resp === 'resp'}">Respondidas<span class="n">${base.length - por}</span></button>`);
 }
